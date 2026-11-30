@@ -3,6 +3,7 @@ import {emailConfiguration} from "@/lib/email-provider";
 import {buildEmailTest} from "@/lib/transactional-email";
 import {EmailTestForm} from "./EmailTestForm";
 import {notificationCatalog} from "@/lib/notification-workflows";
+import Link from "next/link";
 export const dynamic="force-dynamic";
 export default async function EmailPage(){
  await ensureAdminPage();
@@ -17,7 +18,7 @@ export default async function EmailPage(){
  ];
  return <div><span className="wt-eyebrow">COMMUNICATIONS / EMAIL</span>
  <div className="wt-head"><div><h1>Transactional email</h1><p className="wt-lede">Prepare order confirmations without exposing credentials or contacting customers before live checkout is approved.</p></div></div>
- <section className="wt-card"><h2>Connection readiness</h2><div className="wt-feature-stack">{rows.map(r=><div className="wt-feature-row" key={r.label}><div><strong>{r.label}</strong><small>{r.detail}</small></div><span className={"wt-state-pill"+(r.ok?" ready":"")}>{r.ok?"Present":"Not configured"}</span></div>)}</div>
+ <section className="wt-card"><div className="wt-cardhead"><h2>Connection readiness</h2><Link href="/admin/email/queue" className="wt-btn light">Delivery queue →</Link></div><div className="wt-feature-stack">{rows.map(r=><div className="wt-feature-row" key={r.label}><div><strong>{r.label}</strong><small>{r.detail}</small></div><span className={"wt-state-pill"+(r.ok?" ready":"")}>{r.ok?"Present":"Not configured"}</span></div>)}</div>
  <p className="wt-help">Presence of an API key is not proof that the sending domain is verified or that messages are delivered.</p></section>
  <section className="wt-card"><h2>Administrator test</h2><EmailTestForm ready={c.configured&&enabled}/></section>
  <section className="wt-card"><h2>Prepared email templates</h2><div className="wt-stack"><p><strong>{template.subject}</strong></p><p>{template.text}</p><p className="wt-help">A separate payment-confirmed order template is prepared, but no automatic customer email is triggered until signed payment verification and order persistence are implemented and tested.</p></div></section>
