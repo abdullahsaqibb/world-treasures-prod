@@ -19,7 +19,7 @@ async function updateInventoryWithoutDroppingReservations(tx:Prisma.TransactionC
 import { requireAdmin } from "@/auth";
 import {galleryFromForm} from "@/lib/catalog-images";
 import { revalidatePath } from "next/cache";
-import {parseDeliveryService} from "@/lib/delivery-services";
+import {parseDeliveryService,isNewDeliveryMethod} from "@/lib/delivery-services";
 import { money,qty,clean,optionalText,slugify,imagePath,checkAvailableStock,checkPublishEligibility } from "@/lib/catalog-validation";
 
 export async function saveProduct(form:FormData){
@@ -59,19 +59,25 @@ export async function saveDeliveryService(form:FormData){
  const name=clean(form.get("city"),100);
  const province=clean(form.get("province"),100);
  const service=parseDeliveryService(form.get("service"));
+ const courier=optionalText(form.get("courier"),100).trim();
  const normalizedName=name.toLocaleLowerCase("en-ZA").replace(/\s+/g," ");
  const feeCents=money(form.get("feeZar"));
  const publish=form.get("active")==="on";
  if(service==="LOCAL"&&publish)throw new Error("Local delivery requires verified address-distance checking before publication");
+ if(isNewDeliveryMethod(service)&&publish&&!courier)throw new Error("Name the contracted courier before publishing a rate");
  await db.$transaction(async tx=>{
   const city=await tx.city.upsert({
    where:{province_normalizedName:{province,normalizedName}},
    create:{name,province,normalizedName,active:publish,aliases:[]},
    update:{name}
   });
-  const existing=await tx.shippingRate.findFirst({where:{cityId:city.id,service,courier:null},orderBy:{createdAt:"desc"}});
+  if(service==="LOCKER_TO_LOCKER"&&publish){
+   const approved=await tx.deliveryLocker.count({where:{cityId:city.id,courier,active:true}});
+   if(approved===0)throw new Error("Publish at least one approved locker for this courier and city first");
+  }
+  const existing=await tx.shippingRate.findFirst({where:{cityId:city.id,service,courier:isNewDeliveryMethod(service)?courier:null},orderBy:{createdAt:"desc"}});
   if(existing)await tx.shippingRate.update({where:{id:existing.id},data:{feeCents,active:publish}});
-  else await tx.shippingRate.create({data:{cityId:city.id,service,feeCents,active:publish}});
+  else await tx.shippingRate.create({data:{cityId:city.id,service,feeCents,active:publish,courier:isNewDeliveryMethod(service)?courier:null}});
   if(publish)await tx.city.update({where:{id:city.id},data:{active:true}});
  });
  revalidatePath("/admin/delivery");revalidatePath("/admin/readiness");
@@ -82,9 +88,11 @@ export async function updateDeliveryRate(form:FormData){
  const feeCents=money(form.get("feeZar"));
  const active=form.get("active")==="on";
  await db.$transaction(async tx=>{
-  const rate=await tx.shippingRate.findUnique({where:{id:rateId},select:{cityId:true,service:true}});
+  const rate=await tx.shippingRate.findUnique({where:{id:rateId},select:{cityId:true,service:true,courier:true}});
   if(!rate)throw new Error("Invalid delivery rate");
   if(active&&rate.service==="LOCAL")throw new Error("Local delivery requires verified address-distance checking before publication");
+  if(active&&isNewDeliveryMethod(rate.service)&&!rate.courier)throw new Error("Courier must be confirmed before publishing");
+  if(active&&rate.service==="LOCKER_TO_LOCKER"&&await tx.deliveryLocker.count({where:{cityId:rate.cityId,courier:rate.courier!,active:true}})===0)throw new Error("Publish a confirmed locker location for this courier first");
   await tx.shippingRate.update({where:{id:rateId},data:{feeCents,active}});
   // A draft city remains hidden until its first rate is explicitly enabled.
   // Enabling a previously drafted rate must also enable the parent city.
@@ -226,4 +234,26 @@ export async function updateCatalogProductState(_previous:CatalogFormState,form:
   await updateCatalogProduct(form);
   return {ok:true,message:"Product changes saved successfully."};
  }catch(error){return {ok:false,message:catalogError(error)};}
+}
+
+/** Manage named locker destinations without exposing unverified pickup sites. */
+export async function createDeliveryLocker(form:FormData){
+ await requireAdmin();
+ const cityId=clean(form.get("cityId"),128);
+ const courier=clean(form.get("courier"),100);
+ const name=clean(form.get("name"),120);
+ const address=clean(form.get("address"),250);
+ const externalCode=optionalText(form.get("externalCode"),100).trim()||null;
+ const active=form.get("active")==="on";
+ const city=await db.city.findUnique({where:{id:cityId}});
+ if(!city)throw new Error("Choose a configured delivery city");
+ await db.deliveryLocker.create({data:{cityId,courier,name,address,externalCode,active}});
+ revalidatePath("/admin/delivery");revalidatePath("/api/shipping/lockers");
+}
+export async function setDeliveryLockerActive(form:FormData){
+ await requireAdmin();
+ const id=clean(form.get("lockerId"),128);
+ const active=form.get("active")==="on";
+ await db.deliveryLocker.update({where:{id},data:{active}});
+ revalidatePath("/admin/delivery");revalidatePath("/api/shipping/lockers");
 }

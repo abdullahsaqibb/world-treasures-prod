@@ -4,7 +4,7 @@ import {parseDeliveryService} from "@/lib/delivery-services";
 export const dynamic="force-dynamic";
 export async function GET(request:Request){
  const param=new URL(request.url).searchParams.get("service");
- let service: "LOCAL"|"NATIONAL"|null=null;
+ let service: string|null=null;
  if(param){
   try{service=parseDeliveryService(param);}
   catch{return NextResponse.json({error:"Invalid delivery service"},{status:400,headers:{"Cache-Control":"no-store"}});}
@@ -13,7 +13,7 @@ export async function GET(request:Request){
  if(service==="LOCAL")return NextResponse.json({cities:[]},{headers:{"Cache-Control":"no-store"}});
  try{
   const now=new Date();
-  const whereRate={active:true,validFrom:{lte:now},OR:[{validUntil:null},{validUntil:{gte:now}}],service:{in:service?[service]:["NATIONAL","STANDARD"]}};
+  const whereRate={active:true,validFrom:{lte:now},OR:[{validUntil:null},{validUntil:{gte:now}}],service:{in:service?[service]:["DOOR_TO_DOOR","LOCKER_TO_LOCKER"]}};
   const cities=await db.city.findMany({
    where:{active:true,rates:{some:whereRate}},
    select:{id:true,name:true,province:true,rates:{where:whereRate,select:{service:true}}},
