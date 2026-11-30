@@ -7,6 +7,8 @@ import "./cart-experience.css";
 export type StorefrontItem={id:string;slug:string;name:string;category:string;image:string;priceCents:number;stock:number};
 type Product=StorefrontItem;
 type DeliveryCity={id:string;name:string;province:string};
+type LockerPoint={id:string;name:string;address:string;courier:string};
+type DeliveryMode="DOOR_TO_DOOR"|"LOCKER_TO_LOCKER";
 type Cart = Record<string,number>;
 type Step="bag"|"delivery"|"payment";
 const zar=(cents:number)=>new Intl.NumberFormat("en-ZA",{style:"currency",currency:"ZAR"}).format(cents/100);
@@ -35,6 +37,10 @@ export function CartExperience({products,recoveredPreview=[]}:{products:Product[
  const [addressLine2,setAddressLine2]=useState("");
  const [postalCode,setPostalCode]=useState("");
  const [cityId,setCityId]=useState("");
+ const [deliveryMode,setDeliveryMode]=useState<DeliveryMode>("DOOR_TO_DOOR");
+ const [lockerId,setLockerId]=useState("");
+ const [lockers,setLockers]=useState<LockerPoint[]>([]);
+ const [deliveryCourier,setDeliveryCourier]=useState("");
  const [guestCity,setGuestCity]=useState("");
  const [cities,setCities]=useState<DeliveryCity[]>([]);
  const [shippingCents,setShippingCents]=useState<number|null>(null);
@@ -92,16 +98,26 @@ export function CartExperience({products,recoveredPreview=[]}:{products:Product[
  useEffect(()=>{
   if(!checkoutOpen)return;
   const controller=new AbortController();
-  fetch("/api/shipping/cities",{signal:controller.signal,cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject(new Error("Cities unavailable"))).then(data=>setCities(Array.isArray(data.cities)?data.cities:[])).catch(()=>{if(!controller.signal.aborted)setDeliveryError("Delivery destinations are not available yet.")});
+  fetch("/api/shipping/cities?service="+encodeURIComponent(deliveryMode),{signal:controller.signal,cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject(new Error("Cities unavailable"))).then(data=>setCities(Array.isArray(data.cities)?data.cities:[])).catch(()=>{if(!controller.signal.aborted)setDeliveryError("Delivery destinations are not available yet.")});
   return()=>controller.abort();
- },[checkoutOpen]);
+ },[checkoutOpen,deliveryMode]);
  useEffect(()=>{
   setShippingCents(null);setDeliveryError("");
-  if(!checkoutOpen||!cityId)return;
+  if(!checkoutOpen||!cityId||deliveryMode==="LOCKER_TO_LOCKER"&&!lockerId)return;
   const controller=new AbortController();
-  fetch("/api/shipping/quote?cityId="+encodeURIComponent(cityId),{signal:controller.signal,cache:"no-store"}).then(async response=>{const body=await response.json();if(!response.ok)throw Error(body.error||"Shipping rate unavailable");return body;}).then(data=>setShippingCents(Number(data.feeCents))).catch(e=>{if(!controller.signal.aborted)setDeliveryError(e instanceof Error?e.message:"Could not load delivery rate")});
+  fetch("/api/shipping/quote?cityId="+encodeURIComponent(cityId)+"&service="+encodeURIComponent(deliveryMode)+(deliveryMode==="LOCKER_TO_LOCKER"?"&lockerId="+encodeURIComponent(lockerId):""),{signal:controller.signal,cache:"no-store"}).then(async response=>{const body=await response.json();if(!response.ok)throw Error(body.error||"Shipping rate unavailable");return body;}).then(data=>{setShippingCents(Number(data.feeCents));setDeliveryCourier(String(data.courier||""));}).catch(e=>{if(!controller.signal.aborted)setDeliveryError(e instanceof Error?e.message:"Could not load delivery rate")});
   return()=>controller.abort();
- },[cityId,checkoutOpen]);
+ },[cityId,checkoutOpen,deliveryMode,lockerId]);
+ useEffect(()=>{
+  setLockers([]);setLockerId("");
+  if(!checkoutOpen||deliveryMode!=="LOCKER_TO_LOCKER"||!cityId)return;
+  const controller=new AbortController();
+  fetch("/api/shipping/lockers?cityId="+encodeURIComponent(cityId),{cache:"no-store",signal:controller.signal})
+   .then(async r=>{if(!r.ok)throw new Error("Locker locations unavailable");return r.json();})
+   .then(data=>setLockers(Array.isArray(data.lockers)?data.lockers:[]))
+   .catch(()=>{if(!controller.signal.aborted)setLockers([]);});
+  return()=>controller.abort();
+ },[cityId,deliveryMode,checkoutOpen]);
  const itemList=(editable:boolean)=><div className="wt-cart-list">{items.map(({product:p,qty})=><div className="wt-cart-line" key={p.id}>
   <img src={p.image} alt="" /><div className="wt-cart-desc"><strong>{p.name}</strong><span>{zar(p.priceCents)} each</span></div>
   {editable?<div className="wt-cart-qty"><button aria-label={"Remove one "+p.name} onClick={()=>change(p.id,-1)}>−</button><b>{qty}</b><button aria-label={"Add one "+p.name} onClick={()=>change(p.id,1)}>+</button></div>:<b>× {qty}</b>}
@@ -178,19 +194,25 @@ export function CartExperience({products,recoveredPreview=[]}:{products:Product[
  {step==="bag"&&<><button className="wt-cart-primary" onClick={()=>setStep("delivery")} disabled={!count}>Continue to delivery →</button><button className="wt-cart-secondary" onClick={()=>{setCheckoutOpen(false);setBagOpen(true)}}>← Edit your bag</button></>}
  {step==="delivery"&&<form className="wt-cart-step wt-checkout-guest" onSubmit={e=>{e.preventDefault();if(!e.currentTarget.reportValidity())return;setStep("payment");}}>
   <h3>Guest checkout preview</h3><p>You can review delivery without creating an account. No details are sent to the server or saved as an order.</p>
+  <fieldset className="wt-delivery-modes"><legend>Choose how to receive your order</legend>
+    <label><input type="radio" name="deliveryMode" checked={deliveryMode==="DOOR_TO_DOOR"} onChange={()=>{setDeliveryMode("DOOR_TO_DOOR");setCityId("");setLockerId("");setShippingCents(null);setDeliveryCourier("");setCities([]);}}/> Door-to-door — delivered to your address</label>
+    <label><input type="radio" name="deliveryMode" checked={deliveryMode==="LOCKER_TO_LOCKER"} onChange={()=>{setDeliveryMode("LOCKER_TO_LOCKER");setCityId("");setLockerId("");setShippingCents(null);setDeliveryCourier("");setCities([]);}}/> Locker-to-locker — collect from a courier locker</label>
+  </fieldset>
   <label>Your name<input type="text" autoComplete="name" required maxLength={120} value={guestName} onChange={e=>setGuestName(e.target.value)} placeholder="Full name"/></label>
   <label>Email address<input type="email" autoComplete="email" required maxLength={254} value={guestEmail} onChange={e=>setGuestEmail(e.target.value)} placeholder="name@example.com"/></label>
   <label>Phone number<input type="tel" autoComplete="tel" required maxLength={30} value={guestPhone} onChange={e=>setGuestPhone(e.target.value)} placeholder="South African contact number"/></label>
-  <label>Street address<input type="text" autoComplete="address-line1" required maxLength={200} value={addressLine1} onChange={e=>setAddressLine1(e.target.value)} placeholder="Street address"/></label>
-  <label>Apartment or unit (optional)<input type="text" autoComplete="address-line2" maxLength={200} value={addressLine2} onChange={e=>setAddressLine2(e.target.value)} placeholder="Unit, floor or building"/></label>
-  <label>Postal code<input type="text" autoComplete="postal-code" required maxLength={12} value={postalCode} onChange={e=>setPostalCode(e.target.value)} placeholder="Postal code"/></label>
-  {cities.length?<label>Delivery city<select value={cityId} required onChange={e=>setCityId(e.target.value)}><option value="">Choose city</option>{cities.map(city=><option key={city.id} value={city.id}>{city.name}, {city.province}</option>)}</select></label>:<label>Delivery city<input type="text" required maxLength={100} value={guestCity} onChange={e=>setGuestCity(e.target.value)} placeholder="Enter your city (quote unavailable)"/></label>}
-  {shippingCents!==null?<p role="status">Standard delivery preview: <strong>{zar(shippingCents)}</strong></p>:<p role="status">Delivery fee is not confirmed yet. No charge can be placed from this preview.</p>}
+  {deliveryMode==="DOOR_TO_DOOR"&&<label>Street address<input type="text" autoComplete="address-line1" required maxLength={200} value={addressLine1} onChange={e=>setAddressLine1(e.target.value)} placeholder="Street address"/></label>}
+  {deliveryMode==="DOOR_TO_DOOR"&&<label>Apartment or unit (optional)<input type="text" autoComplete="address-line2" maxLength={200} value={addressLine2} onChange={e=>setAddressLine2(e.target.value)} placeholder="Unit, floor or building"/></label>}
+  {deliveryMode==="DOOR_TO_DOOR"&&<label>Postal code<input type="text" autoComplete="postal-code" required maxLength={12} value={postalCode} onChange={e=>setPostalCode(e.target.value)} placeholder="Postal code"/></label>}
+  {cities.length?<label>Delivery city<select value={cityId} required onChange={e=>{setCityId(e.target.value);setLockerId("");setShippingCents(null);}}><option value="">Choose city</option>{cities.map(city=><option key={city.id} value={city.id}>{city.name}, {city.province}</option>)}</select></label>:<label>Delivery city<input type="text" required maxLength={100} value={guestCity} onChange={e=>setGuestCity(e.target.value)} placeholder="Enter your city (quote unavailable)"/></label>}
+  {deliveryMode==="LOCKER_TO_LOCKER"&&<label>Collection locker<select value={lockerId} required={lockers.length>0} onChange={e=>setLockerId(e.target.value)}><option value="">Select an approved collection locker</option>{lockers.map(locker=><option key={locker.id} value={locker.id}>{locker.name} — {locker.address} ({locker.courier})</option>)}</select></label>}
+  {deliveryMode==="LOCKER_TO_LOCKER"&&cityId&&lockers.length===0&&<p role="status">No confirmed locker locations for this city yet.</p>}
+  {shippingCents!==null?<p role="status">{deliveryMode==="LOCKER_TO_LOCKER"?"Locker-to-locker":"Door-to-door"} quote from {deliveryCourier||"selected courier"}: <strong>{zar(shippingCents)}</strong></p>:<p role="status">Delivery fee is not confirmed yet. No charge can be placed from this preview.</p>}
   {deliveryError&&<p role="alert">{deliveryError}</p>}
   <button className="wt-cart-primary" type="submit">Review payment placeholder →</button>
   <button className="wt-cart-secondary" type="button" onClick={()=>setStep("bag")}>← Back to bag</button>
  </form>}
- {step==="payment"&&<div className="wt-cart-step"><h3>Payment is not enabled</h3><p>Your guest details remain only in this browser session. No order has been placed, no email has been sent, and no payment has been collected.</p><div className="wt-cart-total"><span>Items</span><strong>{zar(total)}</strong></div>{shippingCents!==null&&<div className="wt-cart-total"><span>Delivery estimate</span><strong>{zar(shippingCents)}</strong></div>}<div className="wt-cart-total"><span>{shippingCents===null?"Subtotal only — delivery pending":"Estimated total"}</span><strong>{zar(total+(shippingCents??0))}</strong></div><button type="button" className="wt-cart-primary" disabled>Payments coming soon — unavailable</button><button className="wt-cart-secondary" onClick={()=>setStep("delivery")}>← Back to delivery</button></div>}
+ {step==="payment"&&<div className="wt-cart-step"><h3>Payment is not enabled</h3><p>Selected method: {deliveryMode==="LOCKER_TO_LOCKER"?"Locker-to-locker":"Door-to-door"}{deliveryCourier?" · "+deliveryCourier:" · Courier confirmation pending"}.</p><p>Your guest details remain only in this browser session. No order has been placed, no email has been sent, and no payment has been collected.</p><div className="wt-cart-total"><span>Items</span><strong>{zar(total)}</strong></div>{shippingCents!==null&&<div className="wt-cart-total"><span>Delivery estimate</span><strong>{zar(shippingCents)}</strong></div>}<div className="wt-cart-total"><span>{shippingCents===null?"Subtotal only — delivery pending":"Estimated total"}</span><strong>{zar(total+(shippingCents??0))}</strong></div><button type="button" className="wt-cart-primary" disabled>Payments coming soon — unavailable</button><button className="wt-cart-secondary" onClick={()=>setStep("delivery")}>← Back to delivery</button></div>}
  </div>;
  if(!mounted)return null;
  return <>{targets.grid&&createPortal(productsGrid,targets.grid)}{targets.arrivals&&createPortal(arrivalsCards,targets.arrivals)}{targets.filters&&createPortal(filters,targets.filters)}{targets.contents&&createPortal(bagContents,targets.contents)}{targets.checkout&&createPortal(checkoutContents,targets.checkout)}
