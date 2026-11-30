@@ -7,7 +7,7 @@ import {signOut} from "next-auth/react";
 type NavItem={label:string;href:string;icon:string;planned?:boolean};
 const nav: {heading:string;items:NavItem[]}[]=[
  {heading:"Workspace",items:[{label:"Overview",href:"/admin",icon:"overview"},{label:"Launch readiness",href:"/admin/readiness",icon:"lock"},{label:"Orders",href:"/admin/orders",icon:"orders"},{label:"Customers",href:"/admin/customers",icon:"users"}]},
- {heading:"Merchandise",items:[{label:"Products",href:"/admin/products",icon:"products"},{label:"Categories",href:"/admin/categories",icon:"categories"},{label:"Delivery zones",href:"/admin/delivery",icon:"truck"},{label:"Discounts",href:"/admin/promotions",icon:"ticket",planned:true}]},
+ {heading:"Merchandise",items:[{label:"Products",href:"/admin/products",icon:"products"},{label:"Stock control",href:"/admin/inventory",icon:"products"},{label:"Categories",href:"/admin/categories",icon:"categories"},{label:"Delivery zones",href:"/admin/delivery",icon:"truck"},{label:"Discounts",href:"/admin/promotions",icon:"ticket",planned:true}]},
  {heading:"Experience",items:[{label:"Storefront editor",href:"/admin/storefront",icon:"monitor"},{label:"Media library",href:"/admin/media",icon:"image"},{label:"Analytics",href:"/admin/analytics",icon:"chart",planned:true}]},
  {heading:"Configuration",items:[{label:"Payments",href:"/admin/payments",icon:"wallet"},{label:"Transactional email",href:"/admin/email",icon:"mail"},{label:"Email delivery queue",href:"/admin/email/queue",icon:"mail"},{label:"Customer accounts",href:"/admin/accounts",icon:"lock"},{label:"Store settings",href:"/admin/settings",icon:"settings",planned:true}]}
 ];
