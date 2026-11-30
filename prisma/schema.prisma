@@ -112,6 +112,7 @@ model City {
  aliases String[]
  addresses Address[]
  rates ShippingRate[]
+ lockers DeliveryLocker[]
  orders Order[]
  @@unique([province,normalizedName])
 }
@@ -247,4 +248,18 @@ model CustomerSession {
  revokedAt DateTime?
  createdAt DateTime @default(now())
  @@index([userId,expiresAt])
+}
+
+/** Explicit physical locker points, scoped to the agreed courier and city. */
+model DeliveryLocker {
+ id String @id @default(cuid())
+ cityId String
+ city City @relation(fields:[cityId],references:[id])
+ courier String
+ name String
+ address String
+ externalCode String?
+ active Boolean @default(false)
+ createdAt DateTime @default(now())
+ @@index([cityId,courier,active])
 }
