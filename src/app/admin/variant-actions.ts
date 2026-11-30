@@ -50,10 +50,10 @@ export async function updateVariantState(_before:VariantResult,form:FormData):Pr
   checkAvailableStock(entry.onHand,variant.inventory?.reserved??0);
   if(variant.product.status==="ACTIVE"&&(!variant.product.verified||entry.priceCents<=0))throw new Error("Every published variant needs verification and a nonzero price");
   await db.$transaction(async tx=>{
-   const changed=await tx.inventory.updateMany({where:{variantId,reserved:{lte:entry.onHand}},data:{onHand:entry.onHand}});
+   const changed=await tx.inventory.updateMany({where:{variantId,onHand:variant.inventory?.onHand??0,reserved:{lte:entry.onHand}},data:{onHand:entry.onHand}});
    if(!changed.count){
     const current=await tx.inventory.findUnique({where:{variantId},select:{reserved:true}});
-    if(current)throw new Error("Stock cannot be lower than reserved units");
+    if(current)throw new Error("Stock was changed or cannot be lower than reserved units; reload before saving");
     await tx.inventory.create({data:{variantId,onHand:entry.onHand,reserved:0}});
    }
    const original=variant.inventory?.onHand??0;
