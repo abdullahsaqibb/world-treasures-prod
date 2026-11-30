@@ -1,6 +1,7 @@
 "use server";
 import {requireAdmin} from "@/auth";
 import {applyAdminOrderAction} from "@/lib/order-operations";
+import {dispatchPendingNotifications} from "@/lib/notification-outbox";
 import {redirect} from "next/navigation";
 
 export async function updateOrderFulfillment(form:FormData){
@@ -17,5 +18,7 @@ export async function updateOrderFulfillment(form:FormData){
  }catch{
   redirect("/admin/orders/"+encodeURIComponent(orderId)+"?result=failed");
  }
+ // Durable order state is already committed. A provider outage must never undo it.
+ try{await dispatchPendingNotifications(10);}catch{/* Safely retained in the outbox for admin/cron retry. */}
  redirect("/admin/orders/"+encodeURIComponent(orderId)+"?result=updated");
 }
