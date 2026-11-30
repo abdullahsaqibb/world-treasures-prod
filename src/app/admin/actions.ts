@@ -176,7 +176,7 @@ export async function updateCatalogProduct(form:FormData){
  await db.$transaction(async tx=>{
   await tx.product.update({where:{id},data:{name,slug,description,categoryId,status,verified}});
   await tx.productVariant.update({where:{id:variant.id},data:{sku,priceCents,weightGrams}});
-  await updateInventoryWithoutDroppingReservations(tx,variant.id,stock);
+  await updateInventoryWithoutDroppingReservations(tx,variant.id,stock,admin.user?.email||"");
   // Reuse existing gallery records whenever possible; remove only URLs explicitly removed in the editor.
   for(let i=0;i<gallery.length;i++){
    const prior=existing.images.find(x=>x.url===gallery[i]);
