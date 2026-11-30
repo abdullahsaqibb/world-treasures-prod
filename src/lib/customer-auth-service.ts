@@ -1,6 +1,7 @@
 import {db} from "./db";
 import {requireIsolatedPreviewDatabase} from "./preview-database-guard";
-import {buildAccountActionNotice} from "./notification-workflows";
+import {buildAccountActionNotice,buildWelcomeNotice} from "./notification-workflows";
+import {queueVerifiedNotification} from "./notification-outbox";
 import {sendCustomerTransactionalEmail} from "./customer-email-transport";
 import {
  createCustomerToken,hashCustomerToken,normalizedCustomerEmail,
@@ -37,12 +38,22 @@ export async function consumeCustomerSignInChallenge(token:string,now=new Date()
    data:{consumedAt:now}
   });
   if(claim.count!==1)throw new Error("Customer sign-in link has already been used");
+  const existingUser=await tx.user.findUnique({where:{email:challenge.email},select:{id:true}});
   const user=await tx.user.upsert({
    where:{email:challenge.email},
    create:{email:challenge.email,role:"CUSTOMER"},
    update:{}
   });
   if(user.role!=="CUSTOMER")throw new Error("This identity is reserved");
+  // Only a newly verified customer gets a welcome message; never on every login.
+  // The event key makes repeated/concurrent verification paths idempotent.
+  if(!existingUser){
+   const notice=buildWelcomeNotice(user.name||"Customer");
+   await queueVerifiedNotification(tx,{
+    eventKey:"welcome:"+user.id,kind:"ACCOUNT_WELCOME",recipient:user.email,
+    subject:notice.subject,html:notice.html,text:notice.text
+   },true);
+  }
   await tx.customerSession.create({
    data:{userId:user.id,tokenHash:sessionHash,expiresAt:customerSessionExpiry(now)}
   });
