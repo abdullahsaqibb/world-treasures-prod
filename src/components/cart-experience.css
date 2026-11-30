@@ -107,3 +107,9 @@
 @media(max-width:950px){#productGrid.grid{grid-template-columns:repeat(3,minmax(0,1fr))}#arrivals .carousel .product{flex-basis:calc((100% - 40px)/3)}}
 @media(max-width:700px){#productGrid.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}#arrivals .carousel .product{flex-basis:calc((100% - 16px)/2)}#arrivals .carousel{gap:16px}.wt-prototype-product .product-art{height:205px}.wt-prototype-image-link{padding:13px}.wt-prototype-image-link img{max-height:176px}.wt-prototype-product .quick{display:none}.wt-prototype-product h3{font-size:13px}.wt-prototype-product .product-bottom{font-size:12px}.wt-prototype-product .add{width:31px;height:31px}}
 @media(prefers-reduced-motion:reduce){.wt-prototype-image-link img{transition:none}.wt-prototype-product .quick{transition:none}}
+
+/* Delivery choices: preserve the approved cart design, clear mobile-friendly controls. */
+.wt-delivery-modes{display:grid;gap:12px;border:1px solid var(--line,#d9d6c8);border-radius:8px;padding:18px;margin:10px 0 20px;min-width:0}
+.wt-delivery-modes legend{font-weight:800;font-size:14px;padding:0 8px}
+.wt-delivery-modes label{display:flex;align-items:center;gap:10px;cursor:pointer;line-height:1.4;font-size:14px}
+.wt-delivery-modes input[type="radio"]{flex:0 0 auto;width:18px;height:18px;accent-color:var(--ink,#24271f)}
