@@ -1,19 +1,32 @@
 "use server";
 import { db } from "@/lib/db";
 import type { Prisma } from "@prisma/client";
+import {recordInventoryAdjustment} from "@/lib/inventory-audit";
 
 /** Guard stock against concurrent reservations inside the SQL UPDATE itself.
  * A failed write aborts the enclosing transaction so price/catalog changes roll back too.
  */
-async function updateInventoryWithoutDroppingReservations(tx:Prisma.TransactionClient,variantId:string,onHand:number){
- const updated=await tx.inventory.updateMany({
-  where:{variantId,reserved:{lte:onHand}},
-  data:{onHand}
- });
- if(updated.count===1)return;
- const current=await tx.inventory.findUnique({where:{variantId},select:{reserved:true}});
- if(current)throw new Error("Stock cannot be lower than reserved units");
+async function updateInventoryWithoutDroppingReservations(
+ tx:Prisma.TransactionClient,variantId:string,onHand:number,actorEmail:string
+){
+ const original=await tx.inventory.findUnique({where:{variantId},select:{onHand:true,reserved:true}});
+ if(original){
+  const updated=await tx.inventory.updateMany({
+   where:{variantId,onHand:original.onHand,reserved:{lte:onHand}},
+   data:{onHand}
+  });
+  if(updated.count!==1)throw new Error("Stock changed or is below reserved units; reload the product");
+  await recordInventoryAdjustment(tx,{
+   variantId,actorEmail,reason:"Product editor stock correction",
+   before:original.onHand,after:onHand,reserved:original.reserved
+  });
+  return;
+ }
  await tx.inventory.create({data:{variantId,onHand,reserved:0}});
+ if(onHand>0)await recordInventoryAdjustment(tx,{
+  variantId,actorEmail,reason:"Product editor initial stock entry",
+  before:0,after:onHand,reserved:0
+ });
 }
 
 import { requireAdmin } from "@/auth";
@@ -23,7 +36,7 @@ import {parseDeliveryService,isNewDeliveryMethod} from "@/lib/delivery-services"
 import { money,qty,clean,optionalText,slugify,imagePath,checkAvailableStock,checkPublishEligibility } from "@/lib/catalog-validation";
 
 export async function saveProduct(form:FormData){
- await requireAdmin();
+ const admin=await requireAdmin();
  const productId=clean(form.get("productId"),128);
  const name=clean(form.get("name"));
  const priceCents=money(form.get("priceZar"));
@@ -36,7 +49,7 @@ export async function saveProduct(form:FormData){
   // Check again within the transaction to avoid silently reducing stock beneath reservations.
   await tx.product.update({where:{id:productId},data:{name}});
   await tx.productVariant.update({where:{id:variant.id},data:{priceCents}});
-  await updateInventoryWithoutDroppingReservations(tx,variant.id,stock);
+  await updateInventoryWithoutDroppingReservations(tx,variant.id,stock,admin.user?.email||"");
  });
  revalidatePath("/admin/products");
 }
@@ -129,7 +142,7 @@ export async function createCatalogProduct(form:FormData){
  return id;
 }
 export async function updateCatalogProduct(form:FormData){
- await requireAdmin();
+ const admin=await requireAdmin();
  const id=clean(form.get("productId"),128);
  const name=clean(form.get("name"),150);
  const slug=slugify(clean(form.get("slug"),150));
@@ -163,7 +176,7 @@ export async function updateCatalogProduct(form:FormData){
  await db.$transaction(async tx=>{
   await tx.product.update({where:{id},data:{name,slug,description,categoryId,status,verified}});
   await tx.productVariant.update({where:{id:variant.id},data:{sku,priceCents,weightGrams}});
-  await updateInventoryWithoutDroppingReservations(tx,variant.id,stock);
+  await updateInventoryWithoutDroppingReservations(tx,variant.id,stock,admin.user?.email||"");
   // Reuse existing gallery records whenever possible; remove only URLs explicitly removed in the editor.
   for(let i=0;i<gallery.length;i++){
    const prior=existing.images.find(x=>x.url===gallery[i]);
