@@ -32,8 +32,8 @@ export default async function Readiness(){
   {label:"Publishable catalog",ok:active>0,detail:active+" non-test products marked ACTIVE and verified. Test/sample listings do not establish launch readiness.",critical:true},
   {label:"Delivery coverage",ok:cities>0,detail:cities+" active cities with active shipping rates",critical:true},
   {label:"PayFast processing",ok:false,detail:"No live checkout, verified ITN webhook or refund reconciliation is implemented",critical:true},
-  {label:"Transactional email connection",ok:mailConfigured,detail:mailConfigured?"Resend connection configured. Owner test and verified domain delivery are still required.":"Resend API key and verified sender domain need owner configuration; order template exists but automatic dispatch is disabled"},
-  {label:"Customer accounts",ok:false,detail:"Google/email customer authentication is planned; not active"}
+  {label:"Transactional email connection",ok:mailConfigured,detail:mailConfigured?"Resend transport configured; account verification delivery has been observed. Payment and order notification triggers still require end-to-end tests.":"Resend API key and verified sender domain need owner configuration; order template exists but automatic dispatch is disabled"},
+  {label:"Customer accounts",ok:process.env.CUSTOMER_ACCOUNTS_ENABLED==="true"&&process.env.CUSTOMER_EMAIL_DELIVERY_ENABLED==="true",detail:"One-time email sign-in deployed. Full verified-link browser acceptance is still required."}
  ];
  const ready=checks.filter(x=>x.ok).length;
  return <div><span className="wt-eyebrow">OPERATIONS / RELEASE CHECKS</span><div className="wt-head"><div><h1>Launch readiness</h1><p className="wt-lede">A factual checklist derived from this environment's configuration and live database counts. This is not a substitute for browser or payment acceptance tests.</p></div><Link href="/admin" className="wt-btn light">← Dashboard</Link></div>
