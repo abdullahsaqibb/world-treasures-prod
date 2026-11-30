@@ -87,6 +87,12 @@ function render(node: SourceNode, key: number | string, overrides: Partial<Recor
       target:"_blank",rel:"noopener noreferrer",className:"button"
     },"Get directions →");
   }
+  // Upgrade the existing approved header button to a real, accessible account link.
+  // Keep its original class, placement and styling; no layout redesign.
+  if(node.tag==="button"&&node.attrs?.class==="account-nav"){
+    return createElement("a",{key,className:"account-nav",href:"/account",
+      "aria-label":"Open your World Treasures customer account"},"My account");
+  }
   if(node.tag==="a"&&(
     node.attrs?.href?.startsWith("https://wa.me/")||
     node.attrs?.href?.startsWith("tel:")||
