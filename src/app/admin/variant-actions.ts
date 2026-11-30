@@ -1,6 +1,7 @@
 "use server";
 import {requireAdmin} from "@/auth";
 import {db} from "@/lib/db";
+import {recordInventoryAdjustment} from "@/lib/inventory-audit";
 import {checkAvailableStock,clean,money,optionalText,qty} from "@/lib/catalog-validation";
 import {revalidatePath} from "next/cache";
 
@@ -41,7 +42,7 @@ export async function createVariantState(_before:VariantResult,form:FormData):Pr
 }
 export async function updateVariantState(_before:VariantResult,form:FormData):Promise<VariantResult>{
  try{
-  await requireAdmin();
+  const admin=await requireAdmin();
   const variantId=clean(form.get("variantId"),128);
   const entry=parse(form);
   const variant=await db.productVariant.findUnique({where:{id:variantId},include:{product:{select:{id:true,slug:true,status:true,verified:true}},inventory:true}});
@@ -54,6 +55,14 @@ export async function updateVariantState(_before:VariantResult,form:FormData):Pr
     const current=await tx.inventory.findUnique({where:{variantId},select:{reserved:true}});
     if(current)throw new Error("Stock cannot be lower than reserved units");
     await tx.inventory.create({data:{variantId,onHand:entry.onHand,reserved:0}});
+   }
+   const original=variant.inventory?.onHand??0;
+   if(original!==entry.onHand){
+    await recordInventoryAdjustment(tx,{
+     variantId,actorEmail:admin.user?.email||"",
+     reason:"Product variant editor stock correction",
+     before:original,after:entry.onHand,reserved:variant.inventory?.reserved??0
+    });
    }
    await tx.productVariant.update({where:{id:variantId},data:{sku:entry.sku,label:entry.label,priceCents:entry.priceCents,weightGrams:entry.weightGrams}});
   });
