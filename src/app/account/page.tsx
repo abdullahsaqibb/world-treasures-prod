@@ -17,7 +17,7 @@ export default async function AccountPage(){
   <section style={{marginTop:55}}>
    <h2 style={{fontSize:34,marginBottom:22}}>MY ORDERS</h2>
    {orders.length?<div style={{display:"grid",gap:15}}>{orders.map(order=><article key={order.id} style={{padding:18,border:"1px solid var(--line,#ddd)",borderRadius:4}}>
-    <strong>{order.orderNumber}</strong> · {order.status.replaceAll("_"," ")}
+    <strong><Link href={"/account/orders/"+encodeURIComponent(order.id)} style={{textDecoration:"underline"}}>{order.orderNumber}</Link></strong> · {order.status.replaceAll("_"," ")}
     <p style={{marginTop:8}}>R {(order.totalCents/100).toFixed(2)} · {order.createdAt.toLocaleDateString("en-ZA")}</p>
    </article>)}</div>:<p>You have no orders yet. Checkout will be available after payment and delivery setup is complete.</p>}
   </section>
