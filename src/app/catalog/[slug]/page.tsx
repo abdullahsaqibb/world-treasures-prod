@@ -27,7 +27,7 @@ export default async function CatalogDetail({params}:{params:Promise<{slug:strin
   "@context":"https://schema.org","@type":"Product",
   name:product.name,description:product.description||undefined,
   category:product.category.name,
-  image:product.images.filter(img=>/^https:\\/\\//.test(img.url)).map(img=>img.url),
+  image:product.images.filter(img=>img.url.startsWith("https://")).map(img=>img.url),
   url:"https://www.worldtreasures.co.za/catalog/"+encodeURIComponent(product.slug)
  };
  return <main className="wt-live-catalog"><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(structuredData).replace(/</g,"\\u003c")}}/><div className="wt-catalog-top"><div className="wt-catalog-kicker">{product.category.name.toUpperCase()} / VERIFIED COLLECTION</div><Link href="/catalog" className="wt-catalog-back">← All verified products</Link></div><div className="wt-catalog-wrap wt-catalog-detail">
