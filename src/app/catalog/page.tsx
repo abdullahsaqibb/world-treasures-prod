@@ -72,6 +72,7 @@ export default async function CatalogPage({searchParams}:{searchParams:Promise<F
       return <Link href={"/catalog/"+encodeURIComponent(product.slug)} className="wt-catalog-card" key={product.id}>
        <div className="wt-catalog-media">{image?<img src={image} alt={product.images[0]?.alt||product.name} loading="lazy"/>:<span>Image unavailable</span>}</div>
        <small>{product.category.name}</small><strong>{product.name}</strong>
+      {product.variants[0]?.label&&product.variants[0].label!=="Standard"&&<small className="wt-pack-format">Pack details: {product.variants[0].label}</small>}
        <b>{minimum!==null?(prices.length>1?"From "+zar(minimum):zar(minimum)):"Price unavailable"}</b>
        <small>{stock>0?"In stock":"Currently unavailable"}</small>
       </Link>;
@@ -86,6 +87,7 @@ export default async function CatalogPage({searchParams}:{searchParams:Promise<F
      return <Link href={"/catalog/"+encodeURIComponent(product.slug)} key={product.id} className="wt-catalog-card wt-catalog-card-preview">
       <div className="wt-catalog-media">{image?<img src={image} loading="lazy" alt={product.name}/>:<span className="wt-pending-photo">Product photo being verified</span>}</div>
       <small>{product.category.name}</small><strong>{product.name}</strong>
+      {product.variants[0]?.label&&product.variants[0].label!=="Standard"&&<small className="wt-pack-format">Pack details: {product.variants[0].label}</small>}
       <b>{Number.isSafeInteger(price)&&price!>0?zar(price!):"Price to be confirmed"}</b>
       <small className="wt-price-caveat">Listed price · pending confirmation</small>
       <span className="wt-catalog-preview-status">Published listing · unavailable to order</span>
