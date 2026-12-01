@@ -708,3 +708,25 @@ header .search input{min-width:0}
  header .nav-links{display:none}
  header .search{display:none}
 }
+
+/* The legacy fan animation defaults --fan-o to zero on .hero .stage-slot.
+   Unlike the original fan-managed nodes, the permanent server-rendered photo
+   has no fan variables. Force that one ACTIVE slot visible after hydration. */
+#heroArt #stageDeck > .stage-slot.wt-stage-fallback.is-active {
+ --fan-o:1;
+ opacity:1 !important;
+ display:block !important;
+ visibility:visible !important;
+ z-index:12 !important;
+ pointer-events:none !important;
+}
+#heroArt #stageDeck > .stage-slot.wt-stage-fallback .hero-front img {
+ display:block !important;
+ opacity:1 !important;
+ visibility:visible !important;
+ width:100% !important;
+ height:100% !important;
+ max-height:100% !important;
+ max-width:100% !important;
+ object-fit:contain !important;
+}
