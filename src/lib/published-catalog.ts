@@ -31,7 +31,7 @@ export async function getPublishedProduct(slug:string){
  * and from the search-engine sitemap until photographed and verified.
  */
 export async function getPublicImportedProduct(slug:string){
- if(!/^wt26-\\d{4}$/.test(slug))return null;
+ if(!/^wt26-\d{4}$/.test(slug))return null;
  return db.product.findFirst({
   where:{id:slug,slug,status:"ACTIVE",verified:false},
   include:{category:true,images:{orderBy:{sortOrder:"asc"}},
