@@ -53,7 +53,7 @@ const aliases: Record<string,string> = {
 };
 const flags = new Set(["disabled", "checked", "selected", "multiple", "hidden", "required", "open", "controls", "loop", "muted", "autoplay"]);
 const voidTags = new Set(["img", "input", "br", "hr", "meta", "link", "source", "area", "col", "embed", "wbr"]);
-function render(node: SourceNode, key: number | string, overrides: Partial<Record<StoreCopyKey,string>>, section=""): React.ReactNode {
+function render(node: SourceNode, key: number | string, overrides: Partial<Record<StoreCopyKey,string>>, section="", heroFallback?:{name:string;image:string}): React.ReactNode {
   if (typeof node === "string") {
     if(publicCopy[node.trim()]!==undefined)return publicCopy[node.trim()];
     // Keep original prototype composition, without claiming fictional discounts.
@@ -87,6 +87,40 @@ function render(node: SourceNode, key: number | string, overrides: Partial<Recor
       target:"_blank",rel:"noopener noreferrer",className:"button"
     },"Get directions →");
   }
+  // Render a genuine featured product photograph on the server so the hero is
+  // never an empty carousel while React or third-party scripts initialize.
+  if(node.tag==="div"&&node.attrs?.id==="stageDeck"&&heroFallback?.image){
+   return createElement("div",{key,className:"stage-deck",id:"stageDeck"},
+    createElement("div",{className:"stage-slot is-active wt-stage-fallback"},
+     createElement("div",{className:"stage-float"},
+      createElement("div",{className:"stage-pack wt-live-stage-pack"},
+       createElement("div",{className:"hero-front"},
+        createElement("img",{src:heroFallback.image,alt:heroFallback.name,loading:"eager",fetchPriority:"high"})
+       )
+      )
+     )
+    )
+   );
+  }
+  // Keep the familiar header composition, but make the real product catalog
+  // and its category filters discoverable on desktop and mobile.
+  if(node.tag==="div"&&node.attrs?.class==="nav-links"){
+   return createElement("div",{key,className:"nav-links"},
+    createElement("a",{href:"/catalog"},"All products"),
+    createElement("a",{href:"/catalog#categories"},"Categories"),
+    createElement("a",{href:"#visit"},"Find us")
+   );
+  }
+  if(node.tag==="form"&&node.attrs?.id==="searchForm"){
+   const input=createElement("input",{key:"search-input",type:"search",id:"search",name:"q",
+    "aria-label":"Search World Treasures products",placeholder:"Search snacks & drinks",maxLength:80,required:true});
+   return createElement("form",{key,id:"searchForm",className:"search",role:"search",method:"get",action:"/catalog"},
+    createElement("span",{"aria-hidden":true},"⌕"),input
+   );
+  }
+  if(node.tag==="a"&&node.attrs?.class==="wordmark")
+   return createElement("a",{key,className:"wordmark",href:"/","aria-label":"World Treasures home"},
+    ...node.children.map((child,index)=>render(child,index,overrides,section,heroFallback)));
   // Upgrade the existing approved header button to a real, accessible account link.
   // Keep its original class, placement and styling; no layout redesign.
   if(node.tag==="button"&&node.attrs?.class==="account-nav"){
@@ -115,9 +149,9 @@ function render(node: SourceNode, key: number | string, overrides: Partial<Recor
   const directText=node.children.filter((c):c is string=>typeof c==="string").join(" ").replace(/\s+/g," ").trim();
   const editable=copyFields.find(field=>field.original===directText);
   if(editable && overrides[editable.key]!==undefined) return createElement(node.tag,props,overrides[editable.key]);
-  const children=node.children.map((child,index)=>render(child,index,overrides,nextSection));
+  const children=node.children.map((child,index)=>render(child,index,overrides,nextSection,heroFallback));
   return createElement(node.tag, props, ...children);
 }
-export function ApprovedRegions({overrides={}}:{overrides?:Partial<Record<StoreCopyKey,string>>}) {
-  return createElement(Fragment, null, ...nodes.map((node,index)=>render(node,index,overrides)));
+export function ApprovedRegions({overrides={},heroFallback}:{overrides?:Partial<Record<StoreCopyKey,string>>;heroFallback?:{name:string;image:string}}) {
+  return createElement(Fragment, null, ...nodes.map((node,index)=>render(node,index,overrides,"",heroFallback)));
 }
