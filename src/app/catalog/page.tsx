@@ -25,7 +25,7 @@ export default async function CatalogPage({searchParams}:{searchParams:Promise<F
  // Drafts remain hidden from product-detail routes, checkout, and inventory.
  // Here, names and PDF-listed prices are presented as non-orderable previews only.
  const previewWhere={
-  id:{startsWith:"wt26-"},status:"DRAFT" as const,verified:false,
+  id:{startsWith:"wt26-"},status:"ACTIVE" as const,verified:false,
   ...(q?{name:{contains:q,mode:"insensitive" as const}}:{}),
   ...(category?{category:{slug:category}}:{})
  };
@@ -34,7 +34,7 @@ export default async function CatalogPage({searchParams}:{searchParams:Promise<F
   db.product.count({where:previewWhere}),
   db.product.findMany({where:previewWhere,include:{category:true,images:{take:1},variants:{orderBy:{id:"asc"},take:1}},
    orderBy:[{name:"asc"}],take:perPage,skip:(page-1)*perPage}),
-  db.product.count({where:{id:{startsWith:"wt26-"},status:"DRAFT",verified:false}})
+  db.product.count({where:{id:{startsWith:"wt26-"},status:"ACTIVE",verified:false}})
  ]);
  const verified=published.filter(product=>
   (!category||product.category.slug===category)&&(!q||product.name.toLowerCase().includes(q.toLowerCase())));
@@ -44,7 +44,7 @@ export default async function CatalogPage({searchParams}:{searchParams:Promise<F
   <div className="wt-catalog-top"><div>
    <div className="wt-catalog-kicker">WORLD TREASURES / BROWSE OUR RANGE</div>
    <h1>THE GOOD STUFF.</h1>
-   <p className="wt-catalog-lead">Explore {published.length} verified listings and {allPreviewCount} newly imported products being prepared for release. New arrivals are clearly identified and cannot be ordered yet.</p>
+   <p className="wt-catalog-lead">Explore {published.length} verified listings and {allPreviewCount} newly published imported listings that are still being verified. All listings are browse-only until stock and checkout are approved.</p>
   </div><Link className="wt-catalog-back" href="/">← Back to home</Link></div>
   <div className="wt-catalog-wrap">
    <section id="categories" className="wt-catalog-categories" aria-label="Browse product categories">
@@ -78,20 +78,20 @@ export default async function CatalogPage({searchParams}:{searchParams:Promise<F
      })}</div>:<p className="wt-catalog-empty">No verified products match this search yet. Browse another category or check the upcoming selection below.</p>}
    </section>
    <section aria-labelledby="imported-products-heading" className="wt-coming-soon-section">
-    <div className="wt-catalog-section-heading"><div><div className="wt-catalog-kicker">NEW IMPORTS / UNDER REVIEW</div>
-     <h2 id="imported-products-heading">Coming to World Treasures <span>({previewCount})</span></h2>
-     <p>These products have been imported from the supplied price list. Packaging, imagery, expiry and stock are being verified. They are not published for purchase.</p></div></div>
+    <div className="wt-catalog-section-heading"><div><div className="wt-catalog-kicker">PUBLISHED IMPORTS / VERIFICATION PENDING</div>
+     <h2 id="imported-products-heading">Explore newly published imports <span>({previewCount})</span></h2>
+     <p>These product pages are now public, with prices from the supplied list. Packaging, imagery, expiry and stock are still being verified, so ordering is disabled.</p></div></div>
     {previewProducts.length?<div className="wt-catalog-grid">{previewProducts.map(product=>{
      const image=product.images[0]?.url,price=product.variants[0]?.priceCents;
-     return <article key={product.id} className="wt-catalog-card wt-catalog-card-preview">
+     return <Link href={"/catalog/"+encodeURIComponent(product.slug)} key={product.id} className="wt-catalog-card wt-catalog-card-preview">
       <div className="wt-catalog-media">{image?<img src={image} loading="lazy" alt={product.name}/>:<span className="wt-pending-photo">Product photo being verified</span>}</div>
       <small>{product.category.name}</small><strong>{product.name}</strong>
       <b>{Number.isSafeInteger(price)&&price!>0?zar(price!):"Price to be confirmed"}</b>
       <small className="wt-price-caveat">Listed price · pending confirmation</small>
-      <span className="wt-catalog-preview-status">Coming soon — not available to order</span>
-     </article>;
-    })}</div>:<p className="wt-catalog-empty">No upcoming products match the selected filters.</p>}
-    {(page>1||hasNext)&&<nav className="wt-catalog-pagination" aria-label="Upcoming product pages">
+      <span className="wt-catalog-preview-status">Published listing · unavailable to order</span>
+     </Link>;
+    })}</div>:<p className="wt-catalog-empty">No imported products match the selected filters.</p>}
+    {(page>1||hasNext)&&<nav className="wt-catalog-pagination" aria-label="Imported product pages">
      {page>1?<Link href={href(selected,{page:String(page-1)})}>← Previous</Link>:<span/>}
      <span>Page {page} of {Math.max(1,Math.ceil(previewCount/perPage))}</span>
      {hasNext?<Link href={href(selected,{page:String(page+1)})}>Next →</Link>:<span/>}
@@ -105,7 +105,7 @@ export default async function CatalogPage({searchParams}:{searchParams:Promise<F
      {p.image?<img src={p.image} alt={p.name} loading="lazy"/>:<span>Image coming soon</span>}
      </div><small>{p.category} · Catalogue preview</small><strong>{p.name}</strong><b>Price to be confirmed</b><small>Not yet available to purchase</small></article>)}</div>
    </section>}
-   <p className="wt-catalog-note">Online orders and payments are disabled until payment and delivery testing is complete. A listed preview is not a stock or availability commitment.</p>
+   <p className="wt-catalog-note">Online orders and payments are disabled until payment and delivery testing is complete. Imported listings are unverified; publication does not confirm stock, package details or availability.</p>
   </div>
  </main>;
 }

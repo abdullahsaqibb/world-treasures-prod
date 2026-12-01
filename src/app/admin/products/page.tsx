@@ -21,10 +21,10 @@ export default async function ProductsPage({searchParams}:{searchParams:Promise<
  const pageInput=Number(f.page),page=Number.isSafeInteger(pageInput)&&pageInput>0?Math.min(pageInput,100000):1,pageSize=25;
  const [products,matching,all,drafts,published,archived,unverified]=await Promise.all([
  db.product.findMany({where,include:{category:true,images:{take:1,orderBy:{sortOrder:"asc"}},variants:{include:{inventory:true}}},orderBy:filter.sort==="name"?[{name:"asc"}]:[{updatedAt:"desc"}],take:pageSize,skip:(page-1)*pageSize}),
- db.product.count({where}),db.product.count(),db.product.count({where:{status:"DRAFT"}}),db.product.count({where:{status:"ACTIVE",verified:true}}),
+ db.product.count({where}),db.product.count(),db.product.count({where:{status:"DRAFT"}}),db.product.count({where:{status:"ACTIVE"}}),
  db.product.count({where:{status:"ARCHIVED"}}),db.product.count({where:{verified:false}})
  ]);
- const tabs=[{label:"All",val:"all",count:all},{label:"Drafts",val:"draft",count:drafts},{label:"Published",val:"active",count:published},{label:"Archived",val:"archived",count:archived}];
+ const tabs=[{label:"All",val:"all",count:all},{label:"Drafts",val:"draft",count:drafts},{label:"Public listings",val:"active",count:published},{label:"Archived",val:"archived",count:archived}];
  const isProduction=process.env.VERCEL_ENV==="production";
  const next=page*pageSize<matching;
  return <div><span className="wt-eyebrow">MERCHANDISE / CATALOG</span><div className="wt-head"><div><h1>Your product collection.</h1><p className="wt-lede">Review, organize and manage product listings. Search by product name, URL or SKU.</p></div><div className="wt-actions"><Link className="wt-btn light" href="/catalog" target="_blank" rel="noopener noreferrer">↗ Storefront catalog</Link><Link className="wt-btn light" href="/api/admin/products/export">↓ Export CSV</Link><Link className="wt-btn orange" href="/admin/products/new">＋ Add product</Link></div></div>
@@ -43,6 +43,6 @@ export default async function ProductsPage({searchParams}:{searchParams:Promise<
  </tbody></table></div>
  {products.length===0&&<div className="wt-empty"><h3>No matching products</h3><p>Try changing filters, or create a new item.</p><Link className="wt-btn orange" href="/admin/products/new">Add a product →</Link></div>}
  <div className="wt-table-pagination"><span>Showing {products.length?((page-1)*pageSize+1):0}–{Math.min(page*pageSize,matching)} of {matching} products</span><div className="wt-actions">{page>1&&<Link className="wt-btn light" href={"/admin/products?"+queryString(filter,{page:String(page-1)})}>← Previous</Link>}{next&&<Link className="wt-btn light" href={"/admin/products?"+queryString(filter,{page:String(page+1)})}>Next →</Link>}</div></div>
- </section><div className="wt-help"><strong>{isProduction?"Live production catalog:":"Preview sandbox:"}</strong> {isProduction?"Products appear on the live storefront when marked ACTIVE and verified. Payments and orders remain disabled.":"This database is isolated from Production. Changes here do not appear at www.worldtreasures.co.za. Use the live admin to manage real products."}</div>
+ </section><div className="wt-help"><strong>{isProduction?"Live production catalog:":"Preview sandbox:"}</strong> {isProduction?"Active, verified products appear in the main verified collection. Imported ACTIVE/unverified products are public but clearly marked unavailable; checkout stays disabled.":"This database is isolated from Production. Changes here do not appear at www.worldtreasures.co.za. Use the live admin to manage real products."}</div>
  </div>;
 }
