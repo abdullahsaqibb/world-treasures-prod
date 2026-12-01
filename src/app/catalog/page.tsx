@@ -86,6 +86,7 @@ export default async function CatalogPage({searchParams}:{searchParams:Promise<F
      const image=product.images[0]?.url,price=product.variants[0]?.priceCents;
      return <Link href={"/catalog/"+encodeURIComponent(product.slug)} key={product.id} className="wt-catalog-card wt-catalog-card-preview">
       <div className="wt-catalog-media">{image?<img src={image} loading="lazy" alt={product.name}/>:<span className="wt-pending-photo">Product photo being verified</span>}</div>
+      {product.id==="wt26-0150"&&image&&<small className="wt-image-credit">Photo: TCY · CC BY-SA 4.0 (Wikimedia Commons)</small>}
       <small>{product.category.name}</small><strong>{product.name}</strong>
       {product.variants[0]?.label&&product.variants[0].label!=="Standard"&&<small className="wt-pack-format">Pack details: {product.variants[0].label}</small>}
       <b>{Number.isSafeInteger(price)&&price!>0?zar(price!):"Price to be confirmed"}</b>
