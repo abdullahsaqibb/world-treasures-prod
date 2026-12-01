@@ -145,6 +145,16 @@ function render(node: SourceNode, key: number | string, overrides: Partial<Recor
     props.disabled=true;
     props.title="Bundle purchases are not available yet";
   }
+  if(node.tag==="header"){
+   const children=node.children.map((child,index)=>render(child,index,overrides,nextSection,heroFallback));
+   return createElement("header",props,...children,
+    createElement("nav",{className:"wt-mobile-catalog-nav","aria-label":"Quick shopping navigation"},
+     createElement("a",{href:"/catalog"},"All products"),
+     createElement("a",{href:"/catalog#categories"},"Categories"),
+     createElement("a",{href:"/account"},"My account")
+    )
+   );
+  }
   if (voidTags.has(node.tag)) return createElement(node.tag, props);
   const directText=node.children.filter((c):c is string=>typeof c==="string").join(" ").replace(/\s+/g," ").trim();
   const editable=copyFields.find(field=>field.original===directText);
