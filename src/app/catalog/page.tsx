@@ -6,6 +6,7 @@ import "./catalog.css";
 export const dynamic="force-dynamic";
 export const metadata={title:"Imported Snacks & Drinks Collection",description:"Browse verified products and a clearly marked upcoming selection at World Treasures, Walmer, Gqeberha, South Africa.",alternates:{canonical:"/catalog"},openGraph:{title:"Imported Snacks & Drinks | World Treasures",url:"https://www.worldtreasures.co.za/catalog"}};
 type Filters={q?:string;category?:string;page?:string};
+const categoryMark:Record<string,string>={drinks:"🥤",chocolate:"🍫",sweets:"🍬",chips:"🥔",biscuits:"🍪",pantry:"✨"};
 function href(filters:Filters,change:Filters={}){
  const p=new URLSearchParams();
  const f={...filters,...change};
@@ -85,7 +86,7 @@ export default async function CatalogPage({searchParams}:{searchParams:Promise<F
     {previewProducts.length?<div className="wt-catalog-grid">{previewProducts.map(product=>{
      const image=product.images[0]?.url,price=product.variants[0]?.priceCents;
      return <Link href={"/catalog/"+encodeURIComponent(product.slug)} key={product.id} className="wt-catalog-card wt-catalog-card-preview">
-      <div className="wt-catalog-media">{image?<img src={image} loading="lazy" alt={product.name}/>:<span className="wt-pending-photo">Product photo being verified</span>}</div>
+      <div className="wt-catalog-media">{image?<img src={image} loading="lazy" alt={product.name}/>:<div className={"wt-pending-art wt-pending-"+product.category.slug}><span aria-hidden="true">{categoryMark[product.category.slug]||"✨"}</span><strong>{product.category.name}</strong><small>Exact pack image in review</small></div>}</div>
       {product.id==="wt26-0150"&&image&&<small className="wt-image-credit">Photo: TCY · CC BY-SA 4.0 (Wikimedia Commons)</small>}
       <small>{product.category.name}</small><strong>{product.name}</strong>
       {product.variants[0]?.label&&product.variants[0].label!=="Standard"&&<small className="wt-pack-format">Pack details: {product.variants[0].label}</small>}
