@@ -687,3 +687,24 @@ html[data-wt-theme="rose"]{--wt-inspect-bg:#f9eaf0}
 .wt-public-launch-note span{color:#eef0f4}
 .wt-payment-notice{margin:16px 0 0;padding:14px 15px;border:1px solid #efd5b9;border-radius:8px;background:#fff3e5;color:#623e26;font-size:13px;line-height:1.5}
 @media(max-width:600px){.wt-public-launch-note{font-size:10px;padding:9px 15px}}
+
+/* Restore the server-rendered first product until the client carousel is mounted. */
+.stage-deck>.wt-stage-fallback{z-index:4;pointer-events:none}
+.stage-deck:has(>.wt-live-hero-touch)>.wt-stage-fallback{display:none}
+.stage-deck .wt-stage-fallback .hero-front img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 22px 17px #17223532)}
+/* Header retains its approved desktop appearance while offering complete routes. */
+header .nav-links a{white-space:nowrap}
+header .search{flex-shrink:1;min-width:125px}
+header .search input{min-width:0}
+.wt-mobile-catalog-nav{display:none}
+@media(max-width:1100px){
+ header .nav{gap:11px}
+ header .nav-links{margin-left:8px;gap:12px}
+ header .search{max-width:175px}
+}
+@media(max-width:760px){
+ .wt-mobile-catalog-nav{display:flex;align-items:center;justify-content:space-evenly;gap:8px;padding:9px 14px 11px;background:var(--paper);border-bottom:1px solid var(--line);font-size:12px;font-weight:800}
+ .wt-mobile-catalog-nav a{white-space:nowrap;color:var(--ink);text-decoration:none}
+ header .nav-links{display:none}
+ header .search{display:none}
+}
