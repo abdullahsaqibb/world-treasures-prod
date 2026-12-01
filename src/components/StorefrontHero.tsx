@@ -21,7 +21,8 @@ export function StorefrontHero({products,recoveredPreview=[]}:{products:Storefro
  const isPreview=products.length===0;
  const featured=useMemo(()=>{
   const seen=new Set<string>();
-  const verified=products.filter(p=>{if(!p.image||seen.has(p.slug))return false;seen.add(p.slug);return true}).slice(0,7);
+  const prioritized=[...products].sort((a,b)=>Number(b.image.startsWith("/products/"))-Number(a.image.startsWith("/products/")));
+  const verified=prioritized.filter(p=>{if(!p.image||seen.has(p.slug))return false;seen.add(p.slug);return true}).slice(0,7);
   if(verified.length)return verified;
   const recovered=recoveredPreview.filter(p=>p.image).slice(0,5);
   return recovered.length?recovered:previewShowcase;
