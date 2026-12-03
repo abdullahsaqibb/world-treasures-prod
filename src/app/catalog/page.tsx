@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {openFoodFactsProductPage,OPEN_FOOD_FACTS_IMAGE_LICENSE} from "@/lib/image-attribution";
 import {db} from "@/lib/db";
 import {getPublishedProducts,zar} from "@/lib/published-catalog";
 import {getRecoveredShowcase} from "@/lib/recovered-showcase";
@@ -88,6 +89,7 @@ export default async function CatalogPage({searchParams}:{searchParams:Promise<F
      return <Link href={"/catalog/"+encodeURIComponent(product.slug)} key={product.id} className="wt-catalog-card wt-catalog-card-preview">
       <div className="wt-catalog-media">{image?<img src={image} loading="lazy" alt={product.name}/>:<div className={"wt-pending-art wt-pending-"+product.category.slug}><span aria-hidden="true">{categoryMark[product.category.slug]||"✨"}</span><strong>{product.category.name}</strong><small>Exact pack image in review</small></div>}</div>
       {product.id==="wt26-0150"&&image&&<small className="wt-image-credit">Photo: TCY · CC BY-SA 4.0 (Wikimedia Commons)</small>}
+      {image&&openFoodFactsProductPage(image)&&<small className="wt-image-credit">Photo: Open Food Facts contributors · CC BY-SA 3.0</small>}
       <small>{product.category.name}</small><strong>{product.name}</strong>
       {product.variants[0]?.label&&product.variants[0].label!=="Standard"&&<small className="wt-pack-format">Pack details: {product.variants[0].label}</small>}
       <b>{Number.isSafeInteger(price)&&price!>0?zar(price!):"Price to be confirmed"}</b>
