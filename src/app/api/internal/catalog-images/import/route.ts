@@ -26,7 +26,7 @@ function inspectSource(job:Job){
  if(url.protocol!=="https:"||url.hostname!=="images.openfoodfacts.org"||url.port||url.username||url.password||url.search||url.hash)
   throw Error("Only verified Open Food Facts image URLs are supported");
  const m=url.pathname.match(/^\/images\/products\/(\d{3})\/(\d{3})\/(\d{3})\/(\d+)\/front_[a-z]{2}\.\d+\.(?:400|full)\.(jpg|jpeg|png|webp)$/i);
- if(!m||m.slice(1,5).join("")!==job.barcode)throw Error("Source-image barcode mismatch");
+ if(!m||m.slice(1,5).join("")!==job.barcode.padStart(13,"0"))throw Error("Source-image barcode mismatch");
  return {url:url.toString(),mime:TYPE_BY_EXTENSION[m[5].toLowerCase()]};
 }
 async function claim(id?:string):Promise<Job|null>{
