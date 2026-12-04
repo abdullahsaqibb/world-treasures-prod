@@ -24,10 +24,11 @@ const REFERENCE_HOSTS=new Set([
  "exoticers.com","www.worldofsweets.de","www.unicat-candy.de",
  "assets.sainsburys-groceries.co.uk","prithvienterprises.co.in","www.shayonauk.com",
  "i5.walmartimages.com","www.cremashop.eu","static-01.daraz.com.bd","britshop.ca",
- "cdn11.bigcommerce.com","www.artificialfloralsupplies.co.uk",
+ "cdn11.bigcommerce.com","www.artificialfloralsupplies.co.uk","www.irishpartysupplies.ie",
  "mcprod.discountpartysupplies.com.au","imgs.michaels.com",
  "www.candypop.es","cdn.ecommercedns.uk","craftmarket.co.uk"
 ]);
+const FIXED_BROKEN_SOURCE="https://www.candypop.es/productos/imagenes/img_18693_74a9603ec67d5e3fa5497108b72b10d4_1.jpg";
 function inspectSource(job:Job){
  if(!/^[0-9]{8,14}$/.test(job.barcode))throw Error("Product barcode missing");
  const url=new URL(job.sourceUrl);
@@ -72,7 +73,7 @@ async function importOne(job:Job){
    select:{id:true,slug:true,name:true,verified:true,status:true,images:{select:{id:true,url:true}}}
   });
   if(!product||product.verified||!["DRAFT","ACTIVE"].includes(product.status))throw Error("Product not eligible for import");
-  if(product.images.length>0&&!product.images.some(i=>i.url===job.sourceUrl))
+  if(product.images.length>0&&!product.images.some(i=>i.url===job.sourceUrl)&&!(job.productId==="wt26-0034"&&product.images.length===1&&product.images[0].url===FIXED_BROKEN_SOURCE))
    throw Error("Different product photo already exists; manual review required");
 
   const original=await fetch(source.url,{redirect:"error",cache:"no-store",signal:AbortSignal.timeout(16000)});
@@ -110,7 +111,7 @@ async function importOne(job:Job){
   await db.$transaction(async tx=>{
    const current=await tx.product.findUnique({where:{id:job.productId},select:{verified:true,images:{select:{id:true,url:true}}}});
    if(!current||current.verified)throw Error("Product verification status changed");
-   const existing=current.images.find(x=>x.url===job.sourceUrl);
+   const existing=current.images.find(x=>x.url===job.sourceUrl)||(job.productId==="wt26-0034"?current.images.find(x=>x.url===FIXED_BROKEN_SOURCE):undefined);
    if(existing)await tx.productImage.update({where:{id:existing.id},data:{url:uploaded,alt}});
    else if(current.images.length===0)
     await tx.productImage.create({data:{productId:job.productId,url:uploaded,alt,sortOrder:0}});
