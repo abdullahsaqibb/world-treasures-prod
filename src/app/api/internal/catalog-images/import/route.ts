@@ -35,13 +35,13 @@ function inspectSource(job:Job){
   throw Error("Invalid image-source URL");
  if(job.license==="OFF_CC_BY_SA_3_0"){
   if(url.hostname!=="images.openfoodfacts.org"||url.search)throw Error("Not Open Food Facts");
-  const m=url.pathname.match(/^\\/images\\/products\\/(\\d{3})\\/(\\d{3})\\/(\\d{3})\\/(\\d+)\\/front_[a-z]{2}\\.\\d+\\.(?:400|full)\\.(jpg|jpeg|png|webp)$/i);
+  const m=url.pathname.match(/^\/images\/products\/(\d{3})\/(\d{3})\/(\d{3})\/(\d+)\/front_[a-z]{2}\.\d+\.(?:400|full)\.(jpg|jpeg|png|webp)$/i);
   if(!m||m.slice(1,5).join("")!==job.barcode.padStart(13,"0"))throw Error("Source-image barcode mismatch");
   return {url:url.toString(),mime:TYPE_BY_EXTENSION[m[5].toLowerCase()]};
  }
  if(job.license==="RETAILER_REFERENCE"){
   if(!REFERENCE_HOSTS.has(url.hostname))throw Error("Source host not on approved list");
-  const ext=url.pathname.match(/\\.(jpe?g|png|webp)$/i)?.[1].toLowerCase();
+  const ext=url.pathname.match(/\.(jpe?g|png|webp)$/i)?.[1].toLowerCase();
   if(!ext)throw Error("Image URL must have a supported extension");
   return {url:url.toString(),mime:TYPE_BY_EXTENSION[ext]};
  }
