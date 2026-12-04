@@ -29,7 +29,7 @@ const REFERENCE_HOSTS=new Set([
  "www.candypop.es","cdn.ecommercedns.uk","craftmarket.co.uk",
  "www.struts.co.uk","alpen.com.au","partyplanet.net.au",
  "inflateballoons.com","partimpim.pt","www.javoli.com",
- "www.warsawballoonmakers.com","www.ballongruesse.de"
+ "www.warsawballoonmakers.com","www.ballongruesse.de","bargainballoons.ca"
 ]);
 const FIXED_BROKEN_SOURCE="https://www.candypop.es/productos/imagenes/img_18693_74a9603ec67d5e3fa5497108b72b10d4_1.jpg";
 function inspectSource(job:Job){
