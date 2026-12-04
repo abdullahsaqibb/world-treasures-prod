@@ -26,7 +26,8 @@ const REFERENCE_HOSTS=new Set([
  "i5.walmartimages.com","www.cremashop.eu","static-01.daraz.com.bd","britshop.ca",
  "cdn11.bigcommerce.com","www.artificialfloralsupplies.co.uk","www.irishpartysupplies.ie",
  "mcprod.discountpartysupplies.com.au","imgs.michaels.com",
- "www.candypop.es","cdn.ecommercedns.uk","craftmarket.co.uk"
+ "www.candypop.es","cdn.ecommercedns.uk","craftmarket.co.uk",
+ "www.struts.co.uk","alpen.com.au","partyplanet.net.au"
 ]);
 const FIXED_BROKEN_SOURCE="https://www.candypop.es/productos/imagenes/img_18693_74a9603ec67d5e3fa5497108b72b10d4_1.jpg";
 function inspectSource(job:Job){
