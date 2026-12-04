@@ -20,14 +20,32 @@ function cronAllowed(req:NextRequest){
   timingSafeEqual(Buffer.from(actual),Buffer.from(expected));
 }
 function validJobId(value:unknown):value is string{return typeof value==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);}
+const REFERENCE_HOSTS=new Set([
+ "exoticers.com","www.worldofsweets.de","www.unicat-candy.de",
+ "assets.sainsburys-groceries.co.uk","prithvienterprises.co.in","www.shayonauk.com",
+ "i5.walmartimages.com","www.cremashop.eu","static-01.daraz.com.bd","britshop.ca",
+ "cdn11.bigcommerce.com","www.artificialfloralsupplies.co.uk",
+ "mcprod.discountpartysupplies.com.au","imgs.michaels.com",
+ "www.candypop.es","cdn.ecommercedns.uk","craftmarket.co.uk"
+]);
 function inspectSource(job:Job){
- if(job.license!=="OFF_CC_BY_SA_3_0"||!/^[0-9]{8,14}$/.test(job.barcode))throw Error("Source/license policy mismatch");
+ if(!/^[0-9]{8,14}$/.test(job.barcode))throw Error("Product barcode missing");
  const url=new URL(job.sourceUrl);
- if(url.protocol!=="https:"||url.hostname!=="images.openfoodfacts.org"||url.port||url.username||url.password||url.search||url.hash)
-  throw Error("Only verified Open Food Facts image URLs are supported");
- const m=url.pathname.match(/^\/images\/products\/(\d{3})\/(\d{3})\/(\d{3})\/(\d+)\/front_[a-z]{2}\.\d+\.(?:400|full)\.(jpg|jpeg|png|webp)$/i);
- if(!m||m.slice(1,5).join("")!==job.barcode.padStart(13,"0"))throw Error("Source-image barcode mismatch");
- return {url:url.toString(),mime:TYPE_BY_EXTENSION[m[5].toLowerCase()]};
+ if(url.protocol!=="https:"||url.port||url.username||url.password||url.hash||url.toString().length>1300)
+  throw Error("Invalid image-source URL");
+ if(job.license==="OFF_CC_BY_SA_3_0"){
+  if(url.hostname!=="images.openfoodfacts.org"||url.search)throw Error("Not Open Food Facts");
+  const m=url.pathname.match(/^\\/images\\/products\\/(\\d{3})\\/(\\d{3})\\/(\\d{3})\\/(\\d+)\\/front_[a-z]{2}\\.\\d+\\.(?:400|full)\\.(jpg|jpeg|png|webp)$/i);
+  if(!m||m.slice(1,5).join("")!==job.barcode.padStart(13,"0"))throw Error("Source-image barcode mismatch");
+  return {url:url.toString(),mime:TYPE_BY_EXTENSION[m[5].toLowerCase()]};
+ }
+ if(job.license==="RETAILER_REFERENCE"){
+  if(!REFERENCE_HOSTS.has(url.hostname))throw Error("Source host not on approved list");
+  const ext=url.pathname.match(/\\.(jpe?g|png|webp)$/i)?.[1].toLowerCase();
+  if(!ext)throw Error("Image URL must have a supported extension");
+  return {url:url.toString(),mime:TYPE_BY_EXTENSION[ext]};
+ }
+ throw Error("Unknown source policy");
 }
 async function claim(id?:string):Promise<Job|null>{
  // Atomic claim prevents scheduled and on-demand workers from using the same job twice.
@@ -87,8 +105,8 @@ async function importOne(job:Job){
   if(asset.public_id!==publicId||asset.resource_type!=="image"||!asset.secure_url||asset.bytes!==bytes.length)throw Error("Cloudinary response failed validation");
   const u=new URL(asset.secure_url);
   if(u.protocol!=="https:"||u.hostname!=="res.cloudinary.com"||!u.pathname.startsWith("/"+cloud+"/image/upload/"))throw Error("Unexpected Cloudinary URL");
-  uploaded=u.toString();
-  const alt=`Product pack photograph: ${product.name}. Barcode ${job.barcode}. Source: Open Food Facts contributors, CC BY-SA 3.0. Original: ${job.sourceUrl}`;
+  uploaded=u.toString().replace("/image/upload/","/image/upload/c_pad,b_rgb:f7f5f1,w_800,h_800/");
+  const alt=job.license==="OFF_CC_BY_SA_3_0"?`Product pack photograph: ${product.name}. Barcode ${job.barcode}. Source: Open Food Facts contributors, CC BY-SA 3.0. Original: ${job.sourceUrl}`:`${product.name} product pack photo. Supplier catalog barcode ${job.barcode}. Reference: ${job.sourceUrl}`;
   await db.$transaction(async tx=>{
    const current=await tx.product.findUnique({where:{id:job.productId},select:{verified:true,images:{select:{id:true,url:true}}}});
    if(!current||current.verified)throw Error("Product verification status changed");
