@@ -69,7 +69,7 @@ async function claim(id?:string):Promise<Job|null>{
 async function importOne(job:Job){
  let uploaded="";
  try{
-  if(!/^wt26-0(?:0\d\d|1[01]\d|120)$/.test(job.productId))throw Error("Outside approved 120-product scope");
+  if(!/^wt26-\d{4}$/.test(job.productId))throw Error("Invalid imported product ID");
   const source=inspectSource(job);
   const product=await db.product.findUnique({
    where:{id:job.productId},
