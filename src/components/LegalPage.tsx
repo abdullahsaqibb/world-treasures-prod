@@ -1,5 +1,4 @@
 "use client";
-import type { ReactNode } from "react";
 
 export type LegalSection = {
   heading: string;
