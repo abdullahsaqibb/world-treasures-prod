@@ -127,6 +127,9 @@ function render(node: SourceNode, key: number | string, overrides: Partial<Recor
     return createElement("a",{key,className:"account-nav",href:"/account",
       "aria-label":"Open your World Treasures customer account"},"My account");
   }
+  if(node.tag==="a"&&node.attrs?.href?.startsWith("mailto:")){
+    return createElement("a",{key,className:"contact-link",href:"mailto:info@worldtreasures.co.za"},"info@worldtreasures.co.za");
+  }
   if(node.tag==="a"&&(
     node.attrs?.href?.startsWith("https://wa.me/")||
     node.attrs?.href?.startsWith("tel:")||
@@ -144,6 +147,16 @@ function render(node: SourceNode, key: number | string, overrides: Partial<Recor
   if((nextSection==="mixBox"||nextSection==="bundles")&&node.tag==="button"){
     props.disabled=true;
     props.title="Bundle purchases are not available yet";
+  }
+  if(node.tag==="div"&&node.attrs?.class==="footer-bottom"){
+   const children=node.children.map((child,index)=>render(child,index,overrides,nextSection,heroFallback));
+   return createElement("div",props,...children,
+    createElement("nav",{className:"wt-legal-footer-links","aria-label":"Legal policies",style:{display:"flex",flexWrap:"wrap",gap:"16px",marginTop:"14px"}},
+     createElement("a",{href:"/terms-and-conditions"},"Terms & Conditions"),
+     createElement("a",{href:"/privacy-policy"},"Privacy Policy"),
+     createElement("a",{href:"/refund-policy"},"Refunds & Returns")
+    )
+   );
   }
   if(node.tag==="header"){
    const children=node.children.map((child,index)=>render(child,index,overrides,nextSection,heroFallback));
