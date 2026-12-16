@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 const sections: LegalSection[] = [
   { heading: "Who is responsible for your information", paragraphs: [
-    "This policy applies to the World Treasures website and the retail business operating under the World Treasures name at 60-A Heugh Road, Walmer, Gqeberha (Port Elizabeth), Eastern Cape, South Africa. For privacy questions or requests, email info@worldtreasures.co.za.",
+    "The business is operated by AL NASEEH TRADERS (PTY) LTD, trading as World Treasures, a South African private company (CIPC registration number 2025/103900/07). Its registered office and company-records address is Torquay St, Summerstrand, Port Elizabeth, Eastern Cape, 6001, South Africa. The retail premises are at 60-A Heugh Road, Walmer, Gqeberha (Port Elizabeth), Eastern Cape, South Africa. For privacy questions or requests, email info@worldtreasures.co.za.",
     "World Treasures acts as the responsible party under the Protection of Personal Information Act 4 of 2013 (POPIA) for personal information for which it determines the purpose and means of processing. This policy should be read together with any privacy information shown at the point where information is collected."
   ]},
   { heading: "Personal information we may collect", paragraphs: [
