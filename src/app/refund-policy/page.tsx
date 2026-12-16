@@ -41,7 +41,7 @@ const sections: LegalSection[] = [
     "For any voluntary goodwill return outside statutory rights, we will confirm any applicable return arrangements and costs before you send the item."
   ]},
   { heading: "Contact us", paragraphs: [
-    "For all return, refund or cancellation requests, email info@worldtreasures.co.za. Include your order number, the affected product and a short explanation. Our business address is 60-A Heugh Road, Walmer, Gqeberha (Port Elizabeth), Eastern Cape, South Africa."
+    "The retailer is AL NASEEH TRADERS (PTY) LTD, trading as World Treasures (CIPC registration number 2025/103900/07). For all return, refund or cancellation requests, email info@worldtreasures.co.za. Include your order number, the affected product and a short explanation. Our retail premises are at 60-A Heugh Road, Walmer, Gqeberha (Port Elizabeth), Eastern Cape, South Africa. The company's registered office is Torquay St, Summerstrand, Port Elizabeth, Eastern Cape, 6001, South Africa."
   ]}
 ];
 
