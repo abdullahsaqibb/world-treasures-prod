@@ -10,7 +10,7 @@ const publicCopy:Record<string,string>={
  "Where do you deliver, and what does it cost?":"Which areas will you deliver to?",
  "Demo only: Central costs R35, North R45, and South R50, with a R100 minimum basket. Estimated delivery is 1–2 hours during opening hours. Actual suburbs, fees and service times need store confirmation.":"Delivery coverage, fees and timelines have not been confirmed. We will publish real delivery options before accepting online orders.",
  "What if my order arrives damaged?":"What is your returns policy?",
- "Contact the shop with your order number and photos. This is a placeholder returns process; the final policy must explain remedies, food-related exclusions and applicable consumer rights.":"A complete returns and refunds policy will be published before online ordering is enabled. Applicable consumer rights will continue to apply.",
+ "Contact the shop with your order number and photos. This is a placeholder returns process; the final policy must explain remedies, food-related exclusions and applicable consumer rights.":"Please read our Refunds & Returns Policy for the process and your statutory consumer rights.",
  "How do I check ingredients and allergens?":"Where can I verify ingredients and allergens?",
  "Check the product’s ingredients tab and physical label before eating. All ingredients in this prototype are fictional. Ask the store for verified information, especially if you have an allergy.":"Always read the packaging, ingredient list and allergen warnings on the actual product. Imported packaging can vary by batch; do not rely on illustrative product photographs for allergy decisions.",
  "Why do imported labels sometimes look different?":"Why might imported packaging differ?",
@@ -127,6 +127,9 @@ function render(node: SourceNode, key: number | string, overrides: Partial<Recor
     return createElement("a",{key,className:"account-nav",href:"/account",
       "aria-label":"Open your World Treasures customer account"},"My account");
   }
+  if(node.tag==="a"&&node.attrs?.href?.startsWith("mailto:")){
+    return createElement("a",{key,className:"contact-link",href:"mailto:info@worldtreasures.co.za"},"info@worldtreasures.co.za");
+  }
   if(node.tag==="a"&&(
     node.attrs?.href?.startsWith("https://wa.me/")||
     node.attrs?.href?.startsWith("tel:")||
@@ -144,6 +147,16 @@ function render(node: SourceNode, key: number | string, overrides: Partial<Recor
   if((nextSection==="mixBox"||nextSection==="bundles")&&node.tag==="button"){
     props.disabled=true;
     props.title="Bundle purchases are not available yet";
+  }
+  if(node.tag==="div"&&node.attrs?.class==="footer-bottom"){
+   const children=node.children.map((child,index)=>render(child,index,overrides,nextSection,heroFallback));
+   return createElement("div",props,...children,
+    createElement("nav",{className:"wt-legal-footer-links","aria-label":"Legal policies",style:{display:"flex",flexWrap:"wrap",gap:"16px",marginTop:"14px"}},
+     createElement("a",{href:"/terms-and-conditions"},"Terms & Conditions"),
+     createElement("a",{href:"/privacy-policy"},"Privacy Policy"),
+     createElement("a",{href:"/refund-policy"},"Refunds & Returns")
+    )
+   );
   }
   if(node.tag==="header"){
    const children=node.children.map((child,index)=>render(child,index,overrides,nextSection,heroFallback));
