@@ -10,7 +10,7 @@ const publicCopy:Record<string,string>={
  "Where do you deliver, and what does it cost?":"Which areas will you deliver to?",
  "Demo only: Central costs R35, North R45, and South R50, with a R100 minimum basket. Estimated delivery is 1–2 hours during opening hours. Actual suburbs, fees and service times need store confirmation.":"Delivery coverage, fees and timelines have not been confirmed. We will publish real delivery options before accepting online orders.",
  "What if my order arrives damaged?":"What is your returns policy?",
- "Contact the shop with your order number and photos. This is a placeholder returns process; the final policy must explain remedies, food-related exclusions and applicable consumer rights.":"A complete returns and refunds policy will be published before online ordering is enabled. Applicable consumer rights will continue to apply.",
+ "Contact the shop with your order number and photos. This is a placeholder returns process; the final policy must explain remedies, food-related exclusions and applicable consumer rights.":"Please read our Refunds & Returns Policy for the process and your statutory consumer rights.",
  "How do I check ingredients and allergens?":"Where can I verify ingredients and allergens?",
  "Check the product’s ingredients tab and physical label before eating. All ingredients in this prototype are fictional. Ask the store for verified information, especially if you have an allergy.":"Always read the packaging, ingredient list and allergen warnings on the actual product. Imported packaging can vary by batch; do not rely on illustrative product photographs for allergy decisions.",
  "Why do imported labels sometimes look different?":"Why might imported packaging differ?",
