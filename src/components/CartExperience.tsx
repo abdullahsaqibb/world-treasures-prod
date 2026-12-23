@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import "./cart-experience.css";
 
-export type StorefrontItem={id:string;slug:string;name:string;category:string;image:string;priceCents:number;stock:number};
+export type StorefrontItem={id:string;slug:string;name:string;category:string;image:string;priceCents:number;stock:number;illustrative?:boolean};
 type Product=StorefrontItem;
 type DeliveryCity={id:string;name:string;province:string};
 type LockerPoint={id:string;name:string;address:string;courier:string};
@@ -133,7 +133,7 @@ export function CartExperience({products,recoveredPreview=[]}:{products:Product[
    <Link href={"/catalog/"+encodeURIComponent(p.slug)} className="quick">Discover this product ↗</Link>
   </div>
   <div className="product-info">
-   <p className="origin">{p.category.toUpperCase()} · WORLD TREASURES</p>
+   <p className="origin">{p.category.toUpperCase()} · WORLD TREASURES{p.illustrative&&" · ILLUSTRATIVE IMAGE"}</p>
    <h3><Link href={"/catalog/"+encodeURIComponent(p.slug)}>{p.name}</Link></h3>
    <div className="product-bottom"><span>{zar(p.priceCents)}</span><button type="button" className="add" disabled={p.stock===0} onClick={()=>add(p)} title={p.stock>0?"Add "+p.name+" to preview bag":"Currently unavailable"} aria-label={p.stock>0?"Add "+p.name+" to preview bag":"Currently unavailable"}>{p.stock>0?"+":"×"}</button></div>
   </div>
