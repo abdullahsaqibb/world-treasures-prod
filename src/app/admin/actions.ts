@@ -31,6 +31,7 @@ async function updateInventoryWithoutDroppingReservations(
 
 import { requireAdmin } from "@/auth";
 import {galleryFromForm} from "@/lib/catalog-images";
+import {captionForAddedImage,saveGallery} from "@/lib/product-gallery";
 import { revalidatePath } from "next/cache";
 import {parseDeliveryService,isNewDeliveryMethod} from "@/lib/delivery-services";
 import { money,qty,clean,optionalText,slugify,imagePath,checkAvailableStock,checkPublishEligibility } from "@/lib/catalog-validation";
@@ -134,7 +135,7 @@ export async function createCatalogProduct(form:FormData){
  const id=crypto.randomUUID();
  await db.$transaction(async tx=>{
   await tx.product.create({data:{id,name,slug,description,categoryId,status:"DRAFT",verified:false}});
-  for(let i=0;i<gallery.length;i++)await tx.productImage.create({data:{productId:id,url:gallery[i],alt:name,sortOrder:i}});
+  for(let i=0;i<gallery.length;i++)await tx.productImage.create({data:{productId:id,url:gallery[i],alt:await captionForAddedImage(tx,gallery[i],name),sortOrder:i}});
   const variant=await tx.productVariant.create({data:{productId:id,sku,label:"Standard",priceCents,weightGrams}});
   await tx.inventory.create({data:{variantId:variant.id,onHand:stock,reserved:0}});
  });
@@ -177,14 +178,7 @@ export async function updateCatalogProduct(form:FormData){
   await tx.product.update({where:{id},data:{name,slug,description,categoryId,status,verified}});
   await tx.productVariant.update({where:{id:variant.id},data:{sku,priceCents,weightGrams}});
   await updateInventoryWithoutDroppingReservations(tx,variant.id,stock,admin.user?.email||"");
-  // Reuse existing gallery records whenever possible; remove only URLs explicitly removed in the editor.
-  for(let i=0;i<gallery.length;i++){
-   const prior=existing.images.find(x=>x.url===gallery[i]);
-   if(prior)await tx.productImage.update({where:{id:prior.id},data:{sortOrder:i,alt:name}});
-   else await tx.productImage.create({data:{productId:id,url:gallery[i],alt:name,sortOrder:i}});
-  }
-  const unwanted=existing.images.filter(x=>!gallery.includes(x.url)).map(x=>x.id);
-  if(unwanted.length)await tx.productImage.deleteMany({where:{id:{in:unwanted},productId:id}});
+  await saveGallery(tx,{productId:id,oldName:existing.name,newName:name,existing:existing.images,gallery});
  });
  revalidatePath("/admin");revalidatePath("/admin/products");revalidatePath("/admin/products/"+encodeURIComponent(id));revalidatePath("/catalog");revalidatePath("/catalog/"+encodeURIComponent(slug));revalidatePath("/");
 }
