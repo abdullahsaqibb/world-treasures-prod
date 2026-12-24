@@ -1,5 +1,6 @@
 import {requireAdmin} from "@/auth";
 import {db} from "@/lib/db";
+import {captionForAddedImage} from "@/lib/product-gallery";
 import {NextRequest,NextResponse} from "next/server";
 import {revalidatePath} from "next/cache";
 
@@ -100,7 +101,7 @@ export async function POST(req:NextRequest){
     }
     if(product.images.length>=8)throw new Error("Gallery became full: "+item.productId);
     await tx.productImage.create({data:{
-     productId:item.productId,url:item.url,alt:item.name,sortOrder:product.images.length
+     productId:item.productId,url:item.url,alt:await captionForAddedImage(tx,item.url,item.name),sortOrder:product.images.length
     }});
     output.push({productId:item.productId,linked:true});
    }
