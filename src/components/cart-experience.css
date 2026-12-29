@@ -113,3 +113,33 @@
 .wt-delivery-modes legend{font-weight:800;font-size:14px;padding:0 8px}
 .wt-delivery-modes label{display:flex;align-items:center;gap:10px;cursor:pointer;line-height:1.4;font-size:14px}
 .wt-delivery-modes input[type="radio"]{flex:0 0 auto;width:18px;height:18px;accent-color:var(--ink,#24271f)}
+
+/* Browse-only products on the home page. The photo files have a cream margin of their own,
+   so tile and photo share that colour. */
+html .wt-prototype-product .product-art:has(.wt-photo-tile){background:#f7f5f1!important}
+.wt-photo-tile{padding:10px}
+.wt-photo-tile img{filter:none;max-height:none}
+html[data-wt-theme] .product-art .badge.wt-browse-only,.product-art .badge.wt-browse-only{background:#101f38!important;color:#fff!important;z-index:2;top:12px;bottom:auto;left:12px;right:auto;font-size:10px;letter-spacing:.06em;padding:6px 9px}
+.wt-browse-link{display:inline-flex;align-items:center;min-height:34px;padding:0 13px;border:1px solid currentColor;border-radius:20px;font-size:12px;font-weight:800;white-space:nowrap}
+.wt-prototype-product .wt-image-credit{display:block;margin-top:9px;font-size:10px;line-height:1.4;opacity:.75}
+#sliceProducts .wt-photo-cutout{width:100%;aspect-ratio:1;position:absolute;top:50%;transform:translateY(-50%)}
+#sliceProducts .wt-photo-cutout img{filter:drop-shadow(0 18px 16px #17223530);display:block;width:100%;height:100%;object-fit:contain}
+#countryCards a.country{color:inherit;text-decoration:none}
+/* Banner photo: square like the photo files, larger than the old narrow pack slot. */
+.hero #stageDeck>.stage-slot.wt-stage-fallback{--wt-shot:clamp(220px,25vw,320px);width:var(--wt-shot);height:var(--wt-shot);margin:calc(var(--wt-shot)/-2) 0 0 calc(var(--wt-shot)/-2)}
+/* The scroll animation that needed the extra height is gone; without this a blank band follows the section. */
+#flavourLab.wt-inspection-reworked{height:auto!important}
+/* This soft shadow belonged to the old upright pack model and sits off-centre under a flat photo. */
+#flavourLab .inspect-shadow{display:none}
+@media(max-width:600px){
+ /* Keep the photo clear of the headline above it and the product name below it. */
+ .hero #stageDeck>.stage-slot.wt-stage-fallback{--wt-shot:184px;margin-top:-42px}
+}
+@media(max-width:360px){
+ /* Seven dots, the counter and both arrows have to share one narrow row. */
+ .hero .stage-counter{display:none}
+ html[data-wt-theme] .hero .stage-dots,.hero .stage-dots{gap:0}
+}
+/* Cut-outs come in every shape: fit each one inside the same square, tall or wide. */
+#heroArt .hero-front.wt-photo-cutout{position:absolute;inset:0}
+#heroArt #stageDeck>.stage-slot.wt-stage-fallback .wt-photo-cutout img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain!important;filter:drop-shadow(0 20px 18px #17223538)}

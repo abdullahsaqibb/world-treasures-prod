@@ -4,18 +4,6 @@
     "url": "/legacy/behavior-00.js"
   },
   {
-    "kind": "external",
-    "url": "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"
-  },
-  {
-    "kind": "external",
-    "url": "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"
-  },
-  {
-    "kind": "local",
-    "url": "/legacy/behavior-03.js"
-  },
-  {
     "kind": "local",
     "url": "/legacy/behavior-04.js"
   },

@@ -2,9 +2,11 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import type {ShowcaseItem} from "@/lib/homepage-showcase";
+import {CardImageCredit} from "./ImageCredits";
 import "./cart-experience.css";
 
-export type StorefrontItem={id:string;slug:string;name:string;category:string;image:string;priceCents:number;stock:number;illustrative?:boolean};
+export type StorefrontItem={id:string;slug:string;name:string;category:string;image:string;priceCents:number;stock:number;illustrative?:boolean;browseOnly?:boolean;imageAlt?:string|null};
 type Product=StorefrontItem;
 type DeliveryCity={id:string;name:string;province:string};
 type LockerPoint={id:string;name:string;address:string;courier:string};
@@ -20,7 +22,7 @@ function readCart(catalog:Map<string,Product>):Cart {
   return Object.fromEntries(entries);
  }catch{return {};}
 }
-export function CartExperience({products,recoveredPreview=[]}:{products:Product[];recoveredPreview?:Product[]}){
+export function CartExperience({products,showcase=[]}:{products:Product[];showcase?:ShowcaseItem[]}){
  const catalog=useMemo(()=>new Map(products.map(p=>[p.id,p])),[products]);
  const [mounted,setMounted]=useState(false);
  const [cart,setCart]=useState<Cart>({});
@@ -45,17 +47,17 @@ export function CartExperience({products,recoveredPreview=[]}:{products:Product[
  const [cities,setCities]=useState<DeliveryCity[]>([]);
  const [shippingCents,setShippingCents]=useState<number|null>(null);
  const [deliveryError,setDeliveryError]=useState("");
- const [targets,setTargets]=useState<{grid:HTMLElement|null;contents:HTMLElement|null;checkout:HTMLElement|null;filters:HTMLElement|null;arrivals:HTMLElement|null}>({grid:null,contents:null,checkout:null,filters:null,arrivals:null});
+ const [targets,setTargets]=useState<{grid:HTMLElement|null;contents:HTMLElement|null;checkout:HTMLElement|null;filters:HTMLElement|null;arrivals:HTMLElement|null;categories:HTMLElement|null}>({grid:null,contents:null,checkout:null,filters:null,arrivals:null,categories:null});
  useEffect(()=>{
   setCart(readCart(catalog));
-  setTargets({grid:document.getElementById("productGrid"),contents:document.getElementById("cartContents"),checkout:document.getElementById("checkoutContent"),filters:document.getElementById("filters"),arrivals:document.getElementById("newProducts")});
+  setTargets({grid:document.getElementById("productGrid"),contents:document.getElementById("cartContents"),checkout:document.getElementById("checkoutContent"),filters:document.getElementById("filters"),arrivals:document.getElementById("newProducts"),categories:document.getElementById("countryCards")});
   setMounted(true);
  },[catalog]);
  useEffect(()=>{if(mounted)localStorage.setItem("wt-cart-v1",JSON.stringify(cart));},[cart,mounted]);
  const items=useMemo(()=>Object.entries(cart).map(([id,qty])=>({product:catalog.get(id)!,qty:Math.min(qty,catalog.get(id)?.stock??0)})).filter(x=>x.product&&x.qty>0),[cart,catalog]);
- const categories=useMemo(()=>["All",...new Set([...products,...recoveredPreview].map(p=>p.category))],[products,recoveredPreview]);
+ const categories=useMemo(()=>["All",...new Set([...products,...showcase].map(p=>p.category))],[products,showcase]);
  const shown=filter==="All"?products:products.filter(p=>p.category===filter);
- const shownPreview=filter==="All"?recoveredPreview:recoveredPreview.filter(p=>p.category===filter);
+ const shownShowcase=filter==="All"?showcase:showcase.filter(p=>p.category===filter);
  const count=items.reduce((sum,i)=>sum+i.qty,0);
  const total=items.reduce((sum,i)=>sum+i.qty*i.product.priceCents,0);
  useEffect(()=>{
@@ -126,8 +128,8 @@ export function CartExperience({products,recoveredPreview=[]}:{products:Product[
  const filters=<div className="wt-cart-filter-set" role="group" aria-label="Filter published products">{categories.map(category=><button key={category} type="button" className={category===filter?"is-active":""} aria-pressed={category===filter} onClick={()=>setFilter(category)}>{category}</button>)}</div>;
  const productCard=(p:Product,featured=false)=><article className="product wt-prototype-product" key={p.id}>
   <div className="product-art" style={{"--tile":p.category==="Drinks"?"#dce7e8":p.category==="Chocolate"?"#e8d6ca":p.category==="Chips"?"#e7e4d2":"#efdfd8"} as CSSProperties}>
-   {featured&&<span className="badge hot">NEW ARRIVAL</span>}
-   <Link href={"/catalog/"+encodeURIComponent(p.slug)} aria-label={"View "+p.name} className="wt-prototype-image-link">
+   {p.browseOnly?<span className="badge wt-browse-only">BROWSE ONLY</span>:featured&&<span className="badge hot">NEW ARRIVAL</span>}
+   <Link href={"/catalog/"+encodeURIComponent(p.slug)} aria-label={"View "+p.name} className={"wt-prototype-image-link"+(p.browseOnly?" wt-photo-tile":"")}>
     {p.image?<img src={p.image} alt={p.name} loading="lazy" draggable={false}/>:<span>Photo coming soon</span>}
    </Link>
    <Link href={"/catalog/"+encodeURIComponent(p.slug)} className="quick">Discover this product ↗</Link>
@@ -135,28 +137,30 @@ export function CartExperience({products,recoveredPreview=[]}:{products:Product[
   <div className="product-info">
    <p className="origin">{p.category.toUpperCase()} · WORLD TREASURES{p.illustrative&&" · ILLUSTRATIVE IMAGE"}</p>
    <h3><Link href={"/catalog/"+encodeURIComponent(p.slug)}>{p.name}</Link></h3>
-   <div className="product-bottom"><span>{zar(p.priceCents)}</span><button type="button" className="add" disabled={p.stock===0} onClick={()=>add(p)} title={p.stock>0?"Add "+p.name+" to preview bag":"Currently unavailable"} aria-label={p.stock>0?"Add "+p.name+" to preview bag":"Currently unavailable"}>{p.stock>0?"+":"×"}</button></div>
+   <div className="product-bottom"><span>{zar(p.priceCents)}</span>{p.browseOnly?<Link className="wt-browse-link" href={"/catalog/"+encodeURIComponent(p.slug)} aria-label={"View "+p.name+". Browse only, cannot be ordered yet"}>View →</Link>:<button type="button" className="add" disabled={p.stock===0} onClick={()=>add(p)} title={p.stock>0?"Add "+p.name+" to preview bag":"Currently unavailable"} aria-label={p.stock>0?"Add "+p.name+" to preview bag":"Currently unavailable"}>{p.stock>0?"+":"×"}</button>}</div>
+   {p.browseOnly&&<CardImageCredit image={{url:p.image,alt:p.imageAlt??null}}/>}
   </div>
  </article>;
  const verifiedGrid=shown.length?<>{shown.map(p=>productCard(p))}</>:null;
- const previewGrid=shownPreview.length?<section className="wt-recovered-showcase" style={{gridColumn:"1/-1"}} aria-label="Original World Treasures product showcase">
- <div className="wt-recovered-heading"><h3>Discover our original range</h3><p>These products are undergoing verification. Prices and availability are not confirmed and online purchasing is disabled.</p></div>
- <div className="grid">{shownPreview.map(p=><article className="product" key={p.id}><div className="product-art">{p.image?<img src={p.image} alt={p.name} loading="lazy" className="wt-recovery-image"/>:"Photo coming soon"}</div><div className="product-info"><p className="origin">{p.category}</p><h3>{p.name}</h3><div className="product-bottom"><span>Price to be confirmed</span></div></div></article>)}</div>
- </section>:null;
- const productsGrid=<>{verifiedGrid}{previewGrid}{!verifiedGrid&&!previewGrid&&<div className="wt-cart-empty-catalog"><h3>Our verified collection is being prepared.</h3><p>Products will appear after their information, pricing and photos are approved.</p><Link href="/catalog">View verified collection →</Link></div>}</>;
- const newestProducts=products.slice(0,8);
+ const showcaseGrid=shownShowcase.length?<>{shownShowcase.map(p=>productCard(p))}</>:null;
+ const productsGrid=<>{verifiedGrid}{showcaseGrid}{!verifiedGrid&&!showcaseGrid&&<div className="wt-cart-empty-catalog"><h3>Browse our imported range.</h3><p>See every product we currently list in the catalogue.</p><Link href="/catalog">Open the catalogue →</Link></div>}</>;
+ const newestProducts:Product[]=[...products.slice(0,8),...[...showcase].sort((a,b)=>b.addedAt-a.addedAt)].slice(0,8);
  const arrivalsCards=<>{newestProducts.map(p=>productCard(p,true))}</>;
+ const categoryCards=<>{[...new Map(showcase.map(p=>[p.categorySlug,p.category]))].map(([slug,name],i)=><Link key={slug} className="country" href={"/catalog?category="+encodeURIComponent(slug)}><span className="craving-number" aria-hidden="true">{String(i+1).padStart(2,"0")}</span><strong>{name}</strong><small>Browse {name.toLowerCase()} →</small></Link>)}</>;
  useEffect(()=>{
-  if(!mounted||!targets.arrivals)return;
-  const section=document.getElementById("arrivals");
-  const arrows=section?.querySelectorAll<HTMLButtonElement>(".arrows .arrow");
-  const carousel=targets.arrivals;
-  const prev=()=>carousel.scrollBy({left:-Math.max(250,carousel.clientWidth*.8),behavior:"smooth"});
-  const next=()=>carousel.scrollBy({left:Math.max(250,carousel.clientWidth*.8),behavior:"smooth"});
-  arrows?.[0]?.addEventListener("click",prev);
-  arrows?.[1]?.addEventListener("click",next);
-  return ()=>{arrows?.[0]?.removeEventListener("click",prev);arrows?.[1]?.removeEventListener("click",next)};
- },[mounted,targets.arrivals]);
+  if(!mounted)return;
+  // Arrows of the two sideways-scrolling rows: categories and new listings.
+  const undo=["arrivals","countries"].flatMap(id=>{
+   const section=document.getElementById(id),row=section?.querySelector<HTMLElement>(".carousel,.country-carousel");
+   if(!section||!row)return [];
+   return [...section.querySelectorAll<HTMLButtonElement>(".arrows .arrow")].map((arrow,i)=>{
+    const move=()=>row.scrollBy({left:(i?1:-1)*Math.max(250,row.clientWidth*.8),behavior:"smooth"});
+    arrow.addEventListener("click",move);
+    return()=>arrow.removeEventListener("click",move);
+   });
+  });
+  return()=>undo.forEach(fn=>fn());
+ },[mounted]);
  const basketDetails=<div className="wt-cart-popup-shade" onClick={()=>setExpanded(false)} role="presentation"><section className="wt-cart-popup" role="dialog" aria-modal="true" aria-label="Products inside your basket" onClick={e=>e.stopPropagation()}><div className="wt-cart-popup-head"><div><strong>Inside your basket</strong><span>{count} {count===1?"item":"items"} selected</span></div><button type="button" aria-label="Close basket details" onClick={()=>setExpanded(false)}>×</button></div>{itemList(false)}<div className="wt-cart-total"><span>Products subtotal</span><strong>{zar(total)}</strong></div><button className="wt-cart-primary" onClick={()=>setExpanded(false)}>Back to your bag</button></section></div>;
  const bagContents=<div className="wt-cart-panel wt-cart-page">
  {items.length? <><div className="cart-page-layout">
@@ -182,7 +186,7 @@ export function CartExperience({products,recoveredPreview=[]}:{products:Product[
     </button>
    </div>
   </aside>
- </div>{expanded&&basketDetails}</>:<div className="wt-cart-blank"><div className="wt-cart-empty-icon">🛍️</div><h3>Your bag is empty</h3><p>Find something delicious and add it to your basket.</p><button onClick={()=>{setBagOpen(false);document.getElementById("shop")?.scrollIntoView({behavior:"smooth"})}}>Explore snacks →</button></div>}
+ </div>{expanded&&basketDetails}</>:<div className="wt-cart-blank"><div className="wt-cart-empty-icon">🛍️</div><h3>Your bag is empty</h3><p>{products.length?"Find something delicious and add it to your basket.":"Our products are browse only for now. Online ordering is not open yet."}</p><button onClick={()=>{setBagOpen(false);document.getElementById("shop")?.scrollIntoView({behavior:"smooth"})}}>Explore snacks →</button></div>}
  </div>;
  const checkoutContents=<div className="wt-cart-checkout">
  <div className="wt-cart-progress"><span className={step==="bag"?"current":""}>01 · Bag</span><span className={step==="delivery"?"current":""}>02 · Delivery</span><span className={step==="payment"?"current":""}>03 · Payment</span></div>
@@ -215,6 +219,6 @@ export function CartExperience({products,recoveredPreview=[]}:{products:Product[
  {step==="payment"&&<div className="wt-cart-step"><h3>Payment is not enabled</h3><p>Selected method: {deliveryMode==="LOCKER_TO_LOCKER"?"Locker-to-locker":"Door-to-door"}{deliveryCourier?" · "+deliveryCourier:" · Courier confirmation pending"}.</p><p>Your guest details remain only in this browser session. No order has been placed, no email has been sent, and no payment has been collected.</p><div className="wt-cart-total"><span>Items</span><strong>{zar(total)}</strong></div>{shippingCents!==null&&<div className="wt-cart-total"><span>Delivery estimate</span><strong>{zar(shippingCents)}</strong></div>}<div className="wt-cart-total"><span>{shippingCents===null?"Subtotal only — delivery pending":"Estimated total"}</span><strong>{zar(total+(shippingCents??0))}</strong></div><button type="button" className="wt-cart-primary" disabled>Payments coming soon — unavailable</button><button className="wt-cart-secondary" onClick={()=>setStep("delivery")}>← Back to delivery</button></div>}
  </div>;
  if(!mounted)return null;
- return <>{targets.grid&&createPortal(productsGrid,targets.grid)}{targets.arrivals&&createPortal(arrivalsCards,targets.arrivals)}{targets.filters&&createPortal(filters,targets.filters)}{targets.contents&&createPortal(bagContents,targets.contents)}{targets.checkout&&createPortal(checkoutContents,targets.checkout)}
+ return <>{targets.grid&&createPortal(productsGrid,targets.grid)}{targets.arrivals&&createPortal(arrivalsCards,targets.arrivals)}{targets.categories&&createPortal(categoryCards,targets.categories)}{targets.filters&&createPortal(filters,targets.filters)}{targets.contents&&createPortal(bagContents,targets.contents)}{targets.checkout&&createPortal(checkoutContents,targets.checkout)}
  <div className="wt-cart-live" role="status" aria-live="polite">{notice}</div></>;
 }

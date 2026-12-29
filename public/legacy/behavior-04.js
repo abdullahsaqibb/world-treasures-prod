@@ -6,7 +6,7 @@ safe(()=>{
   document.querySelectorAll('.product-art').forEach(a=>{if(!a.querySelector('.fx-glow')){const g=document.createElement('span');g.className='fx-glow';a.prepend(g)}});
 });
 safe(()=>{
-  if(reduced||!matchMedia('(pointer:fine)').matches)return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!matchMedia('(pointer:fine)').matches)return;
   const hero=document.getElementById('heroArt');if(!hero)return;
   hero.addEventListener('pointermove',e=>{
     if(e.pointerType!=='mouse')return;
