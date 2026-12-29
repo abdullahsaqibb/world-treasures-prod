@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import React from "react";
 import {renderToStaticMarkup} from "react-dom/server";
-import {homepageShowcaseIds,toShowcaseItems} from "../src/lib/homepage-showcase";
+import {getPreviewShowcase,homepageShowcaseIds,toShowcaseItems} from "../src/lib/homepage-showcase";
 import {ApprovedRegions} from "../src/components/ApprovedRegions";
 
 (globalThis as {React?:typeof React}).React=React;
@@ -46,6 +46,17 @@ test("a banner cut-out is used only with the photo it was made from, and its fil
  assert.equal(match.cutout,"/products/hero/wt26-1356.webp");
  assert.ok(readFileSync("public"+match.cutout).length>1000);
  assert.equal(toShowcaseItems([row("wt26-1356",url("another-photo"))])[0].cutout,undefined);
+});
+test("the saved product copy is used in previews only, and gives the banner seven cut-outs",()=>{
+ assert.deepEqual(getPreviewShowcase("production"),[]);
+ assert.deepEqual(getPreviewShowcase(undefined),[]);
+ const items=getPreviewShowcase("preview");
+ assert.deepEqual(items.map(i=>i.id),[...homepageShowcaseIds]);
+ assert.equal(items.filter(i=>i.cutout).length,7);
+});
+test("the banner has no fallback to photos with a background",()=>{
+ const page=readFileSync("src/app/page.tsx","utf8");
+ assert.match(page,/const featured=showcase\.filter\(p=>p\.cutout\)\.slice\(0,7\);/);
 });
 test("the prototype product script is not loaded",()=>{
  assert.doesNotMatch(readFileSync("src/data/legacy-scripts.json","utf8"),/behavior-03|gsap/);

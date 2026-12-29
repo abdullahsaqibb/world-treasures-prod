@@ -1,5 +1,6 @@
 import {isIllustrativeImage} from "./image-attribution";
 import type {StorefrontItem} from "./storefront-products";
+import previewSample from "@/data/homepage-preview-sample.json";
 
 /**
  * Browse-only products shown on the home page: 16 of the 17 that passed every content check in the
@@ -37,6 +38,14 @@ export function toShowcaseItems(rows:ShowcaseRow[]):ShowcaseItem[]{
   return [{id:p.id,slug:p.slug,name:p.name,category:p.category.name,categorySlug:p.category.slug,image:image.url,priceCents,
    stock:0,browseOnly:true as const,imageAlt:image.alt??null,addedAt:p.createdAt.getTime(),...(cutoutSource[id]&&image.url.includes(cutoutSource[id])?{cutout:`/products/hero/${id}.webp`}:{}),...(isIllustrativeImage(image.alt)?{illustrative:true}:{})}];
  });
+}
+/**
+ * Vercel previews read an isolated test database that holds only old prototypes. So that a preview shows the page as
+ * shoppers would see it, it may use a saved copy (2026-12-29) of these products. Never used in production or locally.
+ */
+export function getPreviewShowcase(environment=process.env.VERCEL_ENV):ShowcaseItem[]{
+ if(environment!=="preview")return [];
+ return toShowcaseItems(previewSample.map(row=>({...row,createdAt:new Date(row.createdAt)})));
 }
 export async function getHomepageShowcase():Promise<ShowcaseItem[]>{
  const {db}=await import("./db");

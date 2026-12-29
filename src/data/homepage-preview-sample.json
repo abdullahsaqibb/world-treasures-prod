@@ -1,0 +1,354 @@
+[
+ {
+  "id": "wt26-0396",
+  "name": "Ferrero Nutella B-Ready",
+  "slug": "wt26-0396",
+  "status": "ACTIVE",
+  "createdAt": "2026-12-03T10:53:53.723Z",
+  "category": {
+   "name": "Chocolate",
+   "slug": "chocolate"
+  },
+  "images": [
+   {
+    "url": "https://res.cloudinary.com/tc6mbejf/image/upload/c_pad,b_rgb:f7f5f1,w_800,h_800/v1797955066/world-treasures/product-images/src-row-0423-e13f3775d58e.png",
+    "alt": "Ferrero Nutella B-Ready. Product photograph: Open Food Facts contributors, CC BY-SA 3.0. Adapted by World Treasures (background removed, centred and resized; label unaltered). Original: https://images.openfoodfacts.org/images/products/800/050/022/7848/front_de.198.full.jpg"
+   }
+  ],
+  "variants": [
+   {
+    "priceCents": 12000
+   }
+  ]
+ },
+ {
+  "id": "wt26-0398",
+  "name": "Ferrero Nutella Biscuits",
+  "slug": "wt26-0398",
+  "status": "ACTIVE",
+  "createdAt": "2026-12-03T10:53:53.723Z",
+  "category": {
+   "name": "Chocolate",
+   "slug": "chocolate"
+  },
+  "images": [
+   {
+    "url": "https://res.cloudinary.com/tc6mbejf/image/upload/c_pad,b_rgb:f7f5f1,w_800,h_800/v1797955068/world-treasures/product-images/src-row-0425-d37b87f52746.png",
+    "alt": "Ferrero Nutella Biscuits 3pce. Product photograph: Open Food Facts contributors, CC BY-SA 3.0. Adapted by World Treasures (background removed, centred and resized; label unaltered). Original: https://images.openfoodfacts.org/images/products/800/050/035/9358/front_fr.180.full.jpg"
+   }
+  ],
+  "variants": [
+   {
+    "priceCents": 3500
+   }
+  ]
+ },
+ {
+  "id": "wt26-0515",
+  "name": "HARIBO BERRIES",
+  "slug": "wt26-0515",
+  "status": "ACTIVE",
+  "createdAt": "2026-12-03T10:53:55.489Z",
+  "category": {
+   "name": "Sweets",
+   "slug": "sweets"
+  },
+  "images": [
+   {
+    "url": "https://res.cloudinary.com/tc6mbejf/image/upload/c_pad,b_rgb:f7f5f1,w_800,h_800/v1797955107/world-treasures/product-images/src-row-0542-641ef589de14.png",
+    "alt": "HARIBO BERRIES. Product photograph: Open Food Facts contributors, CC BY-SA 3.0. Adapted by World Treasures (centred and resized; label unaltered). Original: https://images.openfoodfacts.org/images/products/869/121/602/0672/front_fr.38.full.jpg"
+   }
+  ],
+  "variants": [
+   {
+    "priceCents": 3499
+   }
+  ]
+ },
+ {
+  "id": "wt26-0607",
+  "name": "Kinder Tronky",
+  "slug": "wt26-0607",
+  "status": "ACTIVE",
+  "createdAt": "2026-12-03T10:53:57.550Z",
+  "category": {
+   "name": "Biscuits",
+   "slug": "biscuits"
+  },
+  "images": [
+   {
+    "url": "https://res.cloudinary.com/tc6mbejf/image/upload/c_pad,b_rgb:f7f5f1,w_800,h_800/v1797955222/world-treasures/product-images/src-row-0640-e94d4fa69ffa.png",
+    "alt": "Kinder Tronky 90gr. Product photograph: Open Food Facts contributors, CC BY-SA 3.0. Adapted by World Treasures (centred and resized; label unaltered). Original: https://images.openfoodfacts.org/images/products/800/050/038/4794/front_fr.134.full.jpg"
+   }
+  ],
+  "variants": [
+   {
+    "priceCents": 11000
+   }
+  ]
+ },
+ {
+  "id": "wt26-0618",
+  "name": "Kit Kat Cereal",
+  "slug": "wt26-0618",
+  "status": "ACTIVE",
+  "createdAt": "2026-12-03T10:53:57.550Z",
+  "category": {
+   "name": "Chocolate",
+   "slug": "chocolate"
+  },
+  "images": [
+   {
+    "url": "https://res.cloudinary.com/tc6mbejf/image/upload/c_pad,b_rgb:f7f5f1,w_800,h_800/v1797955237/world-treasures/product-images/src-row-0652-05814e9d35ce.png",
+    "alt": "Kit Kat Cereal. Product photograph: Open Food Facts contributors, CC BY-SA 3.0. Adapted by World Treasures (centred and resized; label unaltered). Original: https://images.openfoodfacts.org/images/products/844/529/136/0068/front_en.8.full.jpg"
+   }
+  ],
+  "variants": [
+   {
+    "priceCents": 22000
+   }
+  ]
+ },
+ {
+  "id": "wt26-0704",
+  "name": "lotus spread",
+  "slug": "wt26-0704",
+  "status": "ACTIVE",
+  "createdAt": "2026-12-03T10:53:59.473Z",
+  "category": {
+   "name": "Pantry",
+   "slug": "pantry"
+  },
+  "images": [
+   {
+    "url": "https://res.cloudinary.com/tc6mbejf/image/upload/c_pad,b_rgb:f7f5f1,w_800,h_800/v1797955327/world-treasures/product-images/src-row-0742-0882b793891a.png",
+    "alt": "lotus spread. Product photograph: Open Food Facts contributors, CC BY-SA 3.0. Adapted by World Treasures (centred and resized; label unaltered). Original: https://images.openfoodfacts.org/images/products/541/012/620/6913/front_fr.15.full.jpg"
+   }
+  ],
+  "variants": [
+   {
+    "priceCents": 35000
+   }
+  ]
+ },
+ {
+  "id": "wt26-0753",
+  "name": "Mike & Ike Berry Blast Theatre",
+  "slug": "wt26-0753",
+  "status": "ACTIVE",
+  "createdAt": "2026-12-03T10:54:01.249Z",
+  "category": {
+   "name": "Sweets",
+   "slug": "sweets"
+  },
+  "images": [
+   {
+    "url": "https://res.cloudinary.com/tc6mbejf/image/upload/c_pad,b_rgb:f7f5f1,w_800,h_800/v1797955353/world-treasures/product-images/src-row-0791-3136a538058f.png",
+    "alt": "Mike & Ike Berry Blast Theatre 4.25oz. Product photograph: Open Food Facts contributors, CC BY-SA 3.0. Adapted by World Treasures (centred and resized; label unaltered). Original: https://images.openfoodfacts.org/images/products/007/097/047/1278/front_en.19.full.jpg"
+   }
+  ],
+  "variants": [
+   {
+    "priceCents": 5500
+   }
+  ]
+ },
+ {
+  "id": "wt26-0859",
+  "name": "Nutella biscuit tube",
+  "slug": "wt26-0859",
+  "status": "ACTIVE",
+  "createdAt": "2026-12-03T10:54:03.195Z",
+  "category": {
+   "name": "Biscuits",
+   "slug": "biscuits"
+  },
+  "images": [
+   {
+    "url": "https://res.cloudinary.com/tc6mbejf/image/upload/c_pad,b_rgb:f7f5f1,w_800,h_800/v1797955458/world-treasures/product-images/src-row-0905-029f8ccea485.png",
+    "alt": "Nutella biscuit tube. Product photograph: Open Food Facts contributors, CC BY-SA 3.0. Adapted by World Treasures (background removed, centred and resized; label unaltered). Original: https://images.openfoodfacts.org/images/products/800/050/031/0397/front_fr.311.full.jpg"
+   }
+  ],
+  "variants": [
+   {
+    "priceCents": 12000
+   }
+  ]
+ },
+ {
+  "id": "wt26-0911",
+  "name": "POCKY STRAWBERRY",
+  "slug": "wt26-0911",
+  "status": "ACTIVE",
+  "createdAt": "2026-12-03T10:54:03.195Z",
+  "category": {
+   "name": "Biscuits",
+   "slug": "biscuits"
+  },
+  "images": [
+   {
+    "url": "https://res.cloudinary.com/tc6mbejf/image/upload/c_pad,b_rgb:f7f5f1,w_800,h_800/v1797955503/world-treasures/product-images/src-row-0967-b3c094f50b9b.png",
+    "alt": "POCKY STRAWBERRY. Product photograph: Open Food Facts contributors, CC BY-SA 3.0. Adapted by World Treasures (centred and resized; label unaltered). Original: https://images.openfoodfacts.org/images/products/899/004/400/0017/front_fr.9.full.jpg"
+   }
+  ],
+  "variants": [
+   {
+    "priceCents": 3000
+   }
+  ]
+ },
+ {
+  "id": "wt26-1252",
+  "name": "7UP Mojito",
+  "slug": "wt26-1252",
+  "status": "ACTIVE",
+  "createdAt": "2026-12-22T13:42:28.088Z",
+  "category": {
+   "name": "Drinks",
+   "slug": "drinks"
+  },
+  "images": [
+   {
+    "url": "https://res.cloudinary.com/tc6mbejf/image/upload/c_pad,b_rgb:f7f5f1,w_800,h_800/v1797954790/world-treasures/product-images/src-row-0032-b31725cb59ee.png",
+    "alt": "7UP Mojito. Product photograph: Open Food Facts contributors, CC BY-SA 3.0. Adapted by World Treasures (centred and resized; label unaltered). Original: https://images.openfoodfacts.org/images/products/316/893/015/9803/front_fr.27.full.jpg"
+   }
+  ],
+  "variants": [
+   {
+    "priceCents": 2300
+   }
+  ]
+ },
+ {
+  "id": "wt26-1280",
+  "name": "Nescafe can mocha",
+  "slug": "wt26-1280",
+  "status": "ACTIVE",
+  "createdAt": "2026-12-22T13:43:14.788Z",
+  "category": {
+   "name": "Drinks",
+   "slug": "drinks"
+  },
+  "images": [
+   {
+    "url": "https://res.cloudinary.com/tc6mbejf/image/upload/c_pad,b_rgb:f7f5f1,w_800,h_800/v1797955418/world-treasures/product-images/src-row-0862-af2549ab2c59.png",
+    "alt": "Nescafe can mocha. Product photograph: Open Food Facts contributors, CC BY-SA 3.0. Adapted by World Treasures (centred and resized; label unaltered). Original: https://images.openfoodfacts.org/images/products/955/600/105/4005/front_en.25.full.jpg"
+   }
+  ],
+  "variants": [
+   {
+    "priceCents": 3500
+   }
+  ]
+ },
+ {
+  "id": "wt26-1282",
+  "name": "Oreo Blueberry Ice Cream",
+  "slug": "wt26-1282",
+  "status": "ACTIVE",
+  "createdAt": "2026-12-22T13:43:18.137Z",
+  "category": {
+   "name": "Biscuits",
+   "slug": "biscuits"
+  },
+  "images": [
+   {
+    "url": "https://res.cloudinary.com/tc6mbejf/image/upload/c_pad,b_rgb:f7f5f1,w_800,h_800/v1797955476/world-treasures/product-images/src-row-0920-a5d290c06cbf.png",
+    "alt": "Oreo Blueberry Ice Cream. Product photograph: Open Food Facts contributors, CC BY-SA 3.0. Adapted by World Treasures (centred and resized; label unaltered). Original: https://images.openfoodfacts.org/images/products/762/230/044/2507/front_fr.11.full.jpg"
+   }
+  ],
+  "variants": [
+   {
+    "priceCents": 4000
+   }
+  ]
+ },
+ {
+  "id": "wt26-1293",
+  "name": "Reggia Gomiti Rigati Pasta",
+  "slug": "wt26-1293",
+  "status": "ACTIVE",
+  "createdAt": "2026-12-22T13:43:36.618Z",
+  "category": {
+   "name": "Pantry",
+   "slug": "pantry"
+  },
+  "images": [
+   {
+    "url": "https://res.cloudinary.com/tc6mbejf/image/upload/c_pad,b_rgb:f7f5f1,w_800,h_800/v1797955576/world-treasures/product-images/src-row-1092-4b2a658472d2.png",
+    "alt": "Reggia Gomiti Rigati Pasta. Product photograph: Open Food Facts contributors, CC BY-SA 3.0. Adapted by World Treasures (centred and resized; label unaltered). Original: https://images.openfoodfacts.org/images/products/800/885/730/0603/front_fr.11.full.jpg"
+   }
+  ],
+  "variants": [
+   {
+    "priceCents": 2100
+   }
+  ]
+ },
+ {
+  "id": "wt26-1327",
+  "name": "Sour Patch Kids Watermelon",
+  "slug": "wt26-1327",
+  "status": "ACTIVE",
+  "createdAt": "2026-12-22T13:51:33.286Z",
+  "category": {
+   "name": "Sweets",
+   "slug": "sweets"
+  },
+  "images": [
+   {
+    "url": "https://res.cloudinary.com/tc6mbejf/image/upload/c_pad,b_rgb:f7f5f1,w_800,h_800/v1797955660/world-treasures/product-images/src-row-1179-b8b41b5e321e.png",
+    "alt": "Sour Patch Kids Watermelon. Product photograph: Open Food Facts contributors, CC BY-SA 3.0. Adapted by World Treasures (centred and resized; label unaltered). Original: https://images.openfoodfacts.org/images/products/007/046/209/8525/front_fr.14.full.jpg"
+   }
+  ],
+  "variants": [
+   {
+    "priceCents": 6000
+   }
+  ]
+ },
+ {
+  "id": "wt26-1340",
+  "name": "Ülker Dubai-Style Chocolate with Pistachio and Kadayif",
+  "slug": "wt26-1340",
+  "status": "ACTIVE",
+  "createdAt": "2026-12-22T13:51:52.818Z",
+  "category": {
+   "name": "Chocolate",
+   "slug": "chocolate"
+  },
+  "images": [
+   {
+    "url": "https://res.cloudinary.com/tc6mbejf/image/upload/c_pad,b_rgb:f7f5f1,w_800,h_800/v1797955708/world-treasures/product-images/src-row-1273-f6d9cef18e4a.png",
+    "alt": "Ülker Dubai-Style Chocolate with Pistachio and Kadayif. Product photograph: Open Food Facts contributors, CC BY-SA 3.0. Adapted by World Treasures (centred and resized; label unaltered). Original: https://images.openfoodfacts.org/images/products/869/050/414/3727/front_bg.62.full.jpg"
+   }
+  ],
+  "variants": [
+   {
+    "priceCents": 15500
+   }
+  ]
+ },
+ {
+  "id": "wt26-1356",
+  "name": "Warheads Chewy Cubes",
+  "slug": "wt26-1356",
+  "status": "ACTIVE",
+  "createdAt": "2026-12-22T13:52:19.566Z",
+  "category": {
+   "name": "Sweets",
+   "slug": "sweets"
+  },
+  "images": [
+   {
+    "url": "https://res.cloudinary.com/tc6mbejf/image/upload/c_pad,b_rgb:f7f5f1,w_800,h_800/v1797955749/world-treasures/product-images/src-row-1311-f975e106503d.png",
+    "alt": "Warheads Chewy Cubes. Product photograph: Open Food Facts contributors, CC BY-SA 3.0. Adapted by World Treasures (background removed, centred and resized; label unaltered). Original: https://images.openfoodfacts.org/images/products/003/213/423/2248/front_en.15.full.jpg"
+   }
+  ],
+  "variants": [
+   {
+    "priceCents": 6000
+   }
+  ]
+ }
+]

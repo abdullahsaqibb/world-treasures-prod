@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { getPublishedProducts } from "@/lib/published-catalog";
 import {toStorefrontItems,type StorefrontItem} from "@/lib/storefront-products";
 import type { StoreCopyKey } from "@/lib/storefront-copy";
-import {getHomepageShowcase,type ShowcaseItem} from "@/lib/homepage-showcase";
+import {getHomepageShowcase,getPreviewShowcase,type ShowcaseItem} from "@/lib/homepage-showcase";
 export const dynamic="force-dynamic";
 
 const localBusinessData={
@@ -39,8 +39,11 @@ export default async function Home() {
  }catch{
   // On a branch whose database has not been migrated yet, render the approved content unchanged.
  }
- // The banner shows products without a photo background, so it uses those that have a cut-out.
- const cutouts=showcase.filter(p=>p.cutout);
- const featured=(cutouts.length?cutouts:shopProducts.filter(p=>p.image.startsWith("https://")&&!p.illustrative)).slice(0,7);
+ if(!showcase.some(p=>p.cutout)){
+  const sample=getPreviewShowcase();
+  if(sample.length){showcase=sample;shopProducts=[]}
+ }
+ // The banner only ever shows pictures without a background. A product that has no cut-out is not used there.
+ const featured=showcase.filter(p=>p.cutout).slice(0,7);
  return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(localBusinessData).replace(/</g,"\\u003c")}}/><div className="wt-public-launch-note" role="note"><strong>World Treasures catalogue preview</strong><span>Browse only: products cannot be ordered online yet, and payments are not enabled.</span><a href="/catalog" style={{color:"#ffd5b2",fontWeight:800,textDecoration:"underline"}}>Browse the full range →</a></div><ApprovedRegions overrides={overrides} featured={featured}/><StorefrontHero products={featured}/><LegacyRuntime /><CartExperience products={shopProducts} showcase={showcase}/></>;
 }
