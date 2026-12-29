@@ -49,7 +49,7 @@ test("a banner cut-out is used only with the photo it was made from, and its fil
 });
 test("the saved product copy is used in previews only, and gives the banner seven cut-outs",()=>{
  assert.deepEqual(getPreviewShowcase("production"),[]);
- assert.deepEqual(getPreviewShowcase(undefined),[]);
+ assert.deepEqual(getPreviewShowcase("development"),[]);
  const items=getPreviewShowcase("preview");
  assert.deepEqual(items.map(i=>i.id),[...homepageShowcaseIds]);
  assert.equal(items.filter(i=>i.cutout).length,7);
