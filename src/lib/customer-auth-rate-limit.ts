@@ -3,23 +3,26 @@ import {db} from "./db";
 import {requireIsolatedPreviewDatabase} from "./preview-database-guard";
 
 /** Fail closed if a trusted proxy address, AUTH_SECRET or shared DB is absent. */
-function hashedKey(label:string,value:string):string{
+function hashedKey(label:string,value:string,scope="customer-login"):string{
  const secret=process.env.AUTH_SECRET;
  if(!secret||secret.length<24)throw new Error("Missing request throttle secret");
- return createHmac("sha256",secret).update("customer-login\0"+label+"\0"+value).digest("hex");
+ return createHmac("sha256",secret).update(scope+"\0"+label+"\0"+value).digest("hex");
 }
-export function customerThrottleKeys(email:string,ip:string){
+export function customerThrottleKeys(email:string,ip:string,scope="customer-login"){
  if(!ip||ip==="unknown"||ip.length>128)throw new Error("Trusted client IP unavailable");
- return [hashedKey("email",email),hashedKey("ip",ip)];
+ return [hashedKey("email",email,scope),hashedKey("ip",ip,scope)];
 }
-export async function allowCustomerSignInRequest(email:string,request:Request):Promise<boolean>{
+export const allowCustomerSignInRequest=(email:string,request:Request)=>allowRequest(email,request,"customer-login",4,20);
+/** Orders are counted separately, so ordering never uses up sign-in attempts. */
+export const allowOrderRequest=(email:string,request:Request)=>allowRequest(email,request,"customer-order",10,30);
+async function allowRequest(email:string,request:Request,scope:string,perEmail:number,perIp:number):Promise<boolean>{
  try{
   await requireIsolatedPreviewDatabase();
   // Never trust a client-controlled x-forwarded-for value for security decisions.
   // Vercel injects x-vercel-forwarded-for at its trusted proxy boundary.
   const ip=request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim()||"";
-  const [emailKey,ipKey]=customerThrottleKeys(email,ip);
-  for(const [key,limit] of [[emailKey,4],[ipKey,20]] as const){
+  const [emailKey,ipKey]=customerThrottleKeys(email,ip,scope);
+  for(const [key,limit] of [[emailKey,perEmail],[ipKey,perIp]] as const){
    const rows=await db.$queryRaw<Array<{attempts:number}>>`
      INSERT INTO "AdminLoginAttempt" ("key","attempts","windowStart")
      VALUES (${key},1,CURRENT_TIMESTAMP)

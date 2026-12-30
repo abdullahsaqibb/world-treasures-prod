@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import "./cart-experience.css";
@@ -10,7 +10,8 @@ type DeliveryCity={id:string;name:string;province:string};
 type LockerPoint={id:string;name:string;address:string;courier:string};
 type DeliveryMode="DOOR_TO_DOOR"|"LOCKER_TO_LOCKER";
 type Cart = Record<string,number>;
-type Step="bag"|"delivery"|"payment";
+type Step="bag"|"delivery"|"payment"|"placed";
+type PlacedOrder={orderNumber:string;subtotalCents:number;shippingFeeCents:number;totalCents:number};
 const zar=(cents:number)=>new Intl.NumberFormat("en-ZA",{style:"currency",currency:"ZAR"}).format(cents/100);
 function readCart(catalog:Map<string,Product>):Cart {
  try {
@@ -20,7 +21,7 @@ function readCart(catalog:Map<string,Product>):Cart {
   return Object.fromEntries(entries);
  }catch{return {};}
 }
-export function CartExperience({products,recoveredPreview=[]}:{products:Product[];recoveredPreview?:Product[]}){
+export function CartExperience({products,recoveredPreview=[],ordersEnabled=false}:{products:Product[];recoveredPreview?:Product[];ordersEnabled?:boolean}){
  const catalog=useMemo(()=>new Map(products.map(p=>[p.id,p])),[products]);
  const [mounted,setMounted]=useState(false);
  const [cart,setCart]=useState<Cart>({});
@@ -45,6 +46,11 @@ export function CartExperience({products,recoveredPreview=[]}:{products:Product[
  const [cities,setCities]=useState<DeliveryCity[]>([]);
  const [shippingCents,setShippingCents]=useState<number|null>(null);
  const [deliveryError,setDeliveryError]=useState("");
+ const [placing,setPlacing]=useState(false);
+ const [orderError,setOrderError]=useState("");
+ const [placed,setPlaced]=useState<PlacedOrder|null>(null);
+ // One key per attempt: pressing the button twice, or retrying after a lost reply, never makes two orders.
+ const attempt=useRef<{key:string;content:string}|null>(null);
  const [targets,setTargets]=useState<{grid:HTMLElement|null;contents:HTMLElement|null;checkout:HTMLElement|null;filters:HTMLElement|null;arrivals:HTMLElement|null}>({grid:null,contents:null,checkout:null,filters:null,arrivals:null});
  useEffect(()=>{
   setCart(readCart(catalog));
@@ -94,6 +100,21 @@ export function CartExperience({products,recoveredPreview=[]}:{products:Product[
   setCart(prev=>{const next={...prev},qty=Math.max(0,Math.min(99,p.stock,(prev[id]||0)+delta));if(qty)next[id]=qty;else delete next[id];return next;});
  }
  function add(p:Product){change(p.id,1);setNotice(p.name+" added to bag");}
+ useEffect(()=>{if(mounted&&window.location.hash==="#bag")setBagOpen(true);},[mounted]);
+ async function placeOrder(){
+  if(placing||shippingCents===null)return;
+  setPlacing(true);setOrderError("");
+  const details={service:deliveryMode,cityId,lockerId:deliveryMode==="LOCKER_TO_LOCKER"?lockerId:undefined,name:guestName,email:guestEmail,phone:guestPhone,line1:addressLine1,line2:addressLine2,postalCode,lines:items.map(({product,qty})=>({variantId:product.id,quantity:qty}))};
+  const content=JSON.stringify(details);
+  if(attempt.current?.content!==content)attempt.current={key:crypto.randomUUID(),content};
+  try{
+   const response=await fetch("/api/checkout/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...details,key:attempt.current.key,expectedTotalCents:total+shippingCents})});
+   const body=await response.json().catch(()=>null) as {order?:PlacedOrder;error?:string}|null;
+   if(!response.ok||!body?.order)throw new Error(body?.error||"Your order could not be saved. Please try again.");
+   attempt.current=null;setPlaced(body.order);setCart({});setStep("placed");
+  }catch(e){setOrderError(e instanceof TypeError?"We could not reach the shop. Check your connection and press the button again. You will not be charged, and it will not be ordered twice.":e instanceof Error?e.message:"Your order could not be saved. Please try again.");}
+  finally{setPlacing(false);}
+ }
  function startCheckout(){setBagOpen(false);setStep("bag");setExpanded(false);setCheckoutOpen(true);}
  useEffect(()=>{
   if(!checkoutOpen)return;
@@ -135,7 +156,7 @@ export function CartExperience({products,recoveredPreview=[]}:{products:Product[
   <div className="product-info">
    <p className="origin">{p.category.toUpperCase()} · WORLD TREASURES{p.illustrative&&" · ILLUSTRATIVE IMAGE"}</p>
    <h3><Link href={"/catalog/"+encodeURIComponent(p.slug)}>{p.name}</Link></h3>
-   <div className="product-bottom"><span>{zar(p.priceCents)}</span><button type="button" className="add" disabled={p.stock===0} onClick={()=>add(p)} title={p.stock>0?"Add "+p.name+" to preview bag":"Currently unavailable"} aria-label={p.stock>0?"Add "+p.name+" to preview bag":"Currently unavailable"}>{p.stock>0?"+":"×"}</button></div>
+   <div className="product-bottom"><span>{zar(p.priceCents)}</span><button type="button" className="add" disabled={p.stock===0} onClick={()=>add(p)} title={p.stock>0?"Add "+p.name+(ordersEnabled?" to your bag":" to preview bag"):"Currently unavailable"} aria-label={p.stock>0?"Add "+p.name+(ordersEnabled?" to your bag":" to preview bag"):"Currently unavailable"}>{p.stock>0?"+":"×"}</button></div>
   </div>
  </article>;
  const verifiedGrid=shown.length?<>{shown.map(p=>productCard(p))}</>:null;
@@ -168,11 +189,11 @@ export function CartExperience({products,recoveredPreview=[]}:{products:Product[
   <aside className="order-summary wt-bag-order-summary" aria-label="Order summary">
    <h3>ORDER SUMMARY</h3>
    <div className="wt-bag-summary-row"><span>Subtotal</span><strong>{zar(total)}</strong></div>
-   <p>Delivery and collection charges will be confirmed before real checkout is enabled.</p>
+   <p>{ordersEnabled?"Your delivery fee is added once you choose a city.":"Delivery and collection charges will be confirmed before real checkout is enabled."}</p>
    <p className="wt-bag-delivery-note">Delivery rates are confirmed during checkout.</p>
-   <button className="wt-cart-primary" type="button" onClick={startCheckout} title="Review your checkout details. Payments remain unavailable.">Review checkout →</button>
-   <div className="wt-bag-payfast"><strong>Payment placeholder</strong><small>Payments are not enabled</small></div>
-   <p className="wt-cart-disclaimer">Browse-only preview: you may review checkout details, but no order or payment can be submitted.</p>
+   <button className="wt-cart-primary" type="button" onClick={startCheckout} title={ordersEnabled?"Choose delivery and place your order":"Review your checkout details. Payments remain unavailable."}>{ordersEnabled?"Checkout →":"Review checkout →"}</button>
+   <div className="wt-bag-payfast"><strong>{ordersEnabled?"Online payment":"Payment placeholder"}</strong><small>{ordersEnabled?"Opening soon":"Payments are not enabled"}</small></div>
+   <p className="wt-cart-disclaimer">{ordersEnabled?"You can place an order now. Nothing is charged, because online payment is not open yet.":"Browse-only preview: you may review checkout details, but no order or payment can be submitted."}</p>
    <div className="wt-cart-bag-bottom">
     <p className="wt-cart-bag-label">YOUR ORDER, PACKED TOGETHER</p>
     <button type="button" className="wt-cart-basket-toggle wt-cart-bag-basket" aria-label="Open the products inside your basket" aria-expanded={expanded} onClick={()=>setExpanded(true)}>
@@ -186,14 +207,14 @@ export function CartExperience({products,recoveredPreview=[]}:{products:Product[
  </div>;
  const checkoutContents=<div className="wt-cart-checkout">
  <div className="wt-cart-progress"><span className={step==="bag"?"current":""}>01 · Bag</span><span className={step==="delivery"?"current":""}>02 · Delivery</span><span className={step==="payment"?"current":""}>03 · Payment</span></div>
- <h2>Review your order</h2>
+ {step!=="placed"&&<><h2>Review your order</h2>
  <p className="wt-cart-help">Everything you've selected, packed together. Click the basket to expand your item list.</p>
  <button className="wt-cart-basket-toggle" onClick={()=>setExpanded(v=>!v)} aria-expanded={expanded}>{basket}<strong>{count} items in your World Treasures basket</strong><span>{expanded?"Hide items −":"View everything inside +"}</span></button>
  {expanded&&basketDetails}
- <div className="wt-cart-total"><span>Products subtotal</span><strong>{zar(total)}</strong></div>
+ <div className="wt-cart-total"><span>Products subtotal</span><strong>{zar(total)}</strong></div></>}
  {step==="bag"&&<><button className="wt-cart-primary" onClick={()=>setStep("delivery")} disabled={!count}>Continue to delivery →</button><button className="wt-cart-secondary" onClick={()=>{setCheckoutOpen(false);setBagOpen(true)}}>← Edit your bag</button></>}
- {step==="delivery"&&<form className="wt-cart-step wt-checkout-guest" onSubmit={e=>{e.preventDefault();if(!e.currentTarget.reportValidity())return;setStep("payment");}}>
-  <h3>Guest checkout preview</h3><p>You can review delivery without creating an account. No details are sent to the server or saved as an order.</p>
+ {step==="delivery"&&<form className="wt-cart-step wt-checkout-guest" onSubmit={e=>{e.preventDefault();if(!e.currentTarget.reportValidity()||ordersEnabled&&shippingCents===null)return;setOrderError("");setStep("payment");}}>
+  <h3>{ordersEnabled?"Delivery details":"Guest checkout preview"}</h3><p>{ordersEnabled?"You do not need an account. We save these details only when you place the order.":"You can review delivery without creating an account. No details are sent to the server or saved as an order."}</p>
   <fieldset className="wt-delivery-modes"><legend>Choose how to receive your order</legend>
     <label><input type="radio" name="deliveryMode" checked={deliveryMode==="DOOR_TO_DOOR"} onChange={()=>{setDeliveryMode("DOOR_TO_DOOR");setCityId("");setLockerId("");setShippingCents(null);setDeliveryCourier("");setCities([]);}}/> Door-to-door — delivered to your address</label>
     <label><input type="radio" name="deliveryMode" checked={deliveryMode==="LOCKER_TO_LOCKER"} onChange={()=>{setDeliveryMode("LOCKER_TO_LOCKER");setCityId("");setLockerId("");setShippingCents(null);setDeliveryCourier("");setCities([]);}}/> Locker-to-locker — collect from a courier locker</label>
@@ -205,14 +226,16 @@ export function CartExperience({products,recoveredPreview=[]}:{products:Product[
   {deliveryMode==="DOOR_TO_DOOR"&&<label>Apartment or unit (optional)<input type="text" autoComplete="address-line2" maxLength={200} value={addressLine2} onChange={e=>setAddressLine2(e.target.value)} placeholder="Unit, floor or building"/></label>}
   {deliveryMode==="DOOR_TO_DOOR"&&<label>Postal code<input type="text" autoComplete="postal-code" required maxLength={12} value={postalCode} onChange={e=>setPostalCode(e.target.value)} placeholder="Postal code"/></label>}
   {cities.length?<label>Delivery city<select value={cityId} required onChange={e=>{setCityId(e.target.value);setLockerId("");setShippingCents(null);}}><option value="">Choose city</option>{cities.map(city=><option key={city.id} value={city.id}>{city.name}, {city.province}</option>)}</select></label>:<label>Delivery city<input type="text" required maxLength={100} value={guestCity} onChange={e=>setGuestCity(e.target.value)} placeholder="Enter your city (quote unavailable)"/></label>}
-  {deliveryMode==="LOCKER_TO_LOCKER"&&<label>Collection locker<select value={lockerId} required={lockers.length>0} onChange={e=>setLockerId(e.target.value)}><option value="">Select an approved collection locker</option>{lockers.map(locker=><option key={locker.id} value={locker.id}>{locker.name} — {locker.address} ({locker.courier})</option>)}</select></label>}
+  {deliveryMode==="LOCKER_TO_LOCKER"&&<label>Collection locker<select value={lockerId} required={ordersEnabled||lockers.length>0} onChange={e=>setLockerId(e.target.value)}><option value="">Select an approved collection locker</option>{lockers.map(locker=><option key={locker.id} value={locker.id}>{locker.name} — {locker.address} ({locker.courier})</option>)}</select></label>}
   {deliveryMode==="LOCKER_TO_LOCKER"&&cityId&&lockers.length===0&&<p role="status">No confirmed locker locations for this city yet.</p>}
-  {shippingCents!==null?<p role="status">{deliveryMode==="LOCKER_TO_LOCKER"?"Locker-to-locker":"Door-to-door"} quote from {deliveryCourier||"selected courier"}: <strong>{zar(shippingCents)}</strong></p>:<p role="status">Delivery fee is not confirmed yet. No charge can be placed from this preview.</p>}
+  {shippingCents!==null?<p role="status">{deliveryMode==="LOCKER_TO_LOCKER"?"Locker-to-locker":"Door-to-door"} quote from {deliveryCourier||"selected courier"}: <strong>{zar(shippingCents)}</strong></p>:<p role="status">{ordersEnabled?(cities.length?"Choose where to deliver to see the fee.":"Delivery is not available for this method yet, so an order cannot be placed."):"Delivery fee is not confirmed yet. No charge can be placed from this preview."}</p>}
   {deliveryError&&<p role="alert">{deliveryError}</p>}
-  <button className="wt-cart-primary" type="submit">Review payment placeholder →</button>
+  <button className="wt-cart-primary" type="submit" disabled={ordersEnabled&&shippingCents===null}>{ordersEnabled?"Check your order →":"Review payment placeholder →"}</button>
   <button className="wt-cart-secondary" type="button" onClick={()=>setStep("bag")}>← Back to bag</button>
  </form>}
- {step==="payment"&&<div className="wt-cart-step"><h3>Payment is not enabled</h3><p>Selected method: {deliveryMode==="LOCKER_TO_LOCKER"?"Locker-to-locker":"Door-to-door"}{deliveryCourier?" · "+deliveryCourier:" · Courier confirmation pending"}.</p><p>Your guest details remain only in this browser session. No order has been placed, no email has been sent, and no payment has been collected.</p><div className="wt-cart-total"><span>Items</span><strong>{zar(total)}</strong></div>{shippingCents!==null&&<div className="wt-cart-total"><span>Delivery estimate</span><strong>{zar(shippingCents)}</strong></div>}<div className="wt-cart-total"><span>{shippingCents===null?"Subtotal only — delivery pending":"Estimated total"}</span><strong>{zar(total+(shippingCents??0))}</strong></div><button type="button" className="wt-cart-primary" disabled>Payments coming soon — unavailable</button><button className="wt-cart-secondary" onClick={()=>setStep("delivery")}>← Back to delivery</button></div>}
+ {step==="placed"&&placed&&<div className="wt-cart-step" role="status"><h3>Order received</h3><p>Your order number is <strong>{placed.orderNumber}</strong>. Please keep it.</p><div className="wt-cart-total"><span>Items</span><strong>{zar(placed.subtotalCents)}</strong></div><div className="wt-cart-total"><span>Delivery</span><strong>{zar(placed.shippingFeeCents)}</strong></div><div className="wt-cart-total"><span>Total to pay</span><strong>{zar(placed.totalCents)}</strong></div><p>It is waiting for payment. Online payment is not open yet, so nothing has been charged. Orders that stay unpaid for 48 hours are cancelled.</p><button type="button" className="wt-cart-primary" onClick={()=>setCheckoutOpen(false)}>Continue shopping</button></div>}
+ {step==="payment"&&ordersEnabled&&<div className="wt-cart-step"><h3>Check your order</h3>{itemList(false)}<p>{guestName} · {guestPhone} · {guestEmail}</p><p>{deliveryMode==="LOCKER_TO_LOCKER"?"Collect from "+(lockers.find(l=>l.id===lockerId)?.name??"your locker"):[addressLine1,addressLine2,cities.find(c=>c.id===cityId)?.name,postalCode].filter(Boolean).join(", ")}{deliveryCourier?" · "+deliveryCourier:""}</p><div className="wt-cart-total"><span>Items</span><strong>{zar(total)}</strong></div><div className="wt-cart-total"><span>Delivery</span><strong>{zar(shippingCents??0)}</strong></div><div className="wt-cart-total"><span>Total</span><strong>{zar(total+(shippingCents??0))}</strong></div><p>Online payment is not open yet. Your order is saved as unpaid and nothing is charged. By ordering you accept our <a href="/terms-and-conditions" target="_blank" rel="noopener" style={{textDecoration:"underline"}}>terms and conditions</a>.</p>{orderError&&<p role="alert">{orderError}</p>}<button type="button" className="wt-cart-primary" disabled={placing||!count||shippingCents===null} onClick={placeOrder}>{placing?"Saving your order…":"Place order"}</button><button type="button" className="wt-cart-secondary" disabled={placing} onClick={()=>setStep("delivery")}>← Back to delivery</button></div>}
+ {step==="payment"&&!ordersEnabled&&<div className="wt-cart-step"><h3>Payment is not enabled</h3><p>Selected method: {deliveryMode==="LOCKER_TO_LOCKER"?"Locker-to-locker":"Door-to-door"}{deliveryCourier?" · "+deliveryCourier:" · Courier confirmation pending"}.</p><p>Your guest details remain only in this browser session. No order has been placed, no email has been sent, and no payment has been collected.</p><div className="wt-cart-total"><span>Items</span><strong>{zar(total)}</strong></div>{shippingCents!==null&&<div className="wt-cart-total"><span>Delivery estimate</span><strong>{zar(shippingCents)}</strong></div>}<div className="wt-cart-total"><span>{shippingCents===null?"Subtotal only — delivery pending":"Estimated total"}</span><strong>{zar(total+(shippingCents??0))}</strong></div><button type="button" className="wt-cart-primary" disabled>Payments coming soon — unavailable</button><button className="wt-cart-secondary" onClick={()=>setStep("delivery")}>← Back to delivery</button></div>}
  </div>;
  if(!mounted)return null;
  return <>{targets.grid&&createPortal(productsGrid,targets.grid)}{targets.arrivals&&createPortal(arrivalsCards,targets.arrivals)}{targets.filters&&createPortal(filters,targets.filters)}{targets.contents&&createPortal(bagContents,targets.contents)}{targets.checkout&&createPortal(checkoutContents,targets.checkout)}

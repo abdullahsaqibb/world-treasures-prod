@@ -1,4 +1,6 @@
+import type {Prisma} from "@prisma/client";
 import {db} from "./db";
+import {CheckoutRejected} from "./order-request";
 import {normalizeReservationLines,type ReservationLine} from "./order-inventory";
 import {isNewDeliveryMethod} from "./delivery-services";
 
@@ -23,7 +25,7 @@ export function verifiedSubtotal(lines:VerifiedCheckoutLine[]):number{
 }
 export async function prepareVerifiedCheckoutQuote(input:{
  lines:ReservationLine[];cityId:string;service:CheckoutDeliveryMethod;lockerId?:string;
-},now=new Date()){
+},now=new Date(),client:Pick<Prisma.TransactionClient,"deliveryLocker"|"shippingRate"|"productVariant">=db){
  if(!isNewDeliveryMethod(input.service))throw new Error("Unsupported delivery method");
  if(!input.cityId||input.cityId.length>128)throw new Error("Invalid delivery city");
  const lines=normalizeReservationLines(input.lines);
@@ -31,36 +33,36 @@ export async function prepareVerifiedCheckoutQuote(input:{
  let locker: {id:string;name:string;address:string}|null=null;
  if(input.service==="LOCKER_TO_LOCKER"){
   if(!input.lockerId||input.lockerId.length>128)throw new Error("Confirmed locker required");
-  const location=await db.deliveryLocker.findFirst({
+  const location=await client.deliveryLocker.findFirst({
    where:{id:input.lockerId,cityId:input.cityId,active:true,city:{active:true}},
    select:{id:true,name:true,address:true,courier:true}
   });
-  if(!location)throw new Error("Locker location unavailable");
+  if(!location)throw new CheckoutRejected("DELIVERY_UNAVAILABLE","That collection locker is no longer available. Choose another one.");
   locker={id:location.id,name:location.name,address:location.address};
   courier=location.courier;
  }
- const rate=await db.shippingRate.findFirst({
+ const rate=await client.shippingRate.findFirst({
   where:{cityId:input.cityId,service:input.service,active:true,city:{active:true},
    validFrom:{lte:now},OR:[{validUntil:null},{validUntil:{gte:now}}],
    ...(courier?{courier}:{courier:{not:null}})
   },orderBy:{createdAt:"desc"},select:{id:true,courier:true,feeCents:true}
  });
  if(!rate?.courier||!Number.isSafeInteger(rate.feeCents)||rate.feeCents<0)
-  throw new Error("Confirmed courier rate unavailable");
- const variants=await db.productVariant.findMany({
+  throw new CheckoutRejected("DELIVERY_UNAVAILABLE","We cannot deliver to that city with this delivery method right now.");
+ const variants=await client.productVariant.findMany({
   where:{id:{in:lines.map(x=>x.variantId)}},
   select:{id:true,sku:true,priceCents:true,product:{select:{name:true,status:true,verified:true}},
    inventory:{select:{onHand:true,reserved:true}}}
  });
- if(variants.length!==lines.length)throw new Error("Unknown checkout product");
+ if(variants.length!==lines.length)throw new CheckoutRejected("PRODUCT_UNAVAILABLE","An item in your bag is no longer sold. Refresh the page and check your bag.");
  const byId=new Map(variants.map(v=>[v.id,v]));
  const items:VerifiedCheckoutLine[]=lines.map(line=>{
   const v=byId.get(line.variantId);
   if(!v||v.product.status!=="ACTIVE"||!v.product.verified||
     !v.inventory||v.inventory.onHand-v.inventory.reserved<line.quantity)
-   throw new Error("Product unavailable or insufficient stock");
-  if(!Number.isSafeInteger(v.priceCents)||v.priceCents<0)
-   throw new Error("Unverified product price");
+   throw new CheckoutRejected("PRODUCT_UNAVAILABLE",(v?v.product.name:"An item in your bag")+" is not available in that quantity. Please change your bag.");
+  if(!Number.isSafeInteger(v.priceCents)||v.priceCents<1)
+   throw new CheckoutRejected("PRODUCT_UNAVAILABLE",v.product.name+" does not have a confirmed price yet. Please remove it from your bag.");
   return {variantId:v.id,sku:v.sku,productName:v.product.name,quantity:line.quantity,
    unitPriceCents:v.priceCents,lineTotalCents:v.priceCents*line.quantity};
  });
