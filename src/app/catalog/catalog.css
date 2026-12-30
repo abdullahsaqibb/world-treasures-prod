@@ -45,3 +45,6 @@
 .wt-live-catalog .wt-pack-format{display:block;font-weight:600;color:#6f6875;font-size:11px;line-height:1.4}
 .wt-live-catalog .wt-image-credit{color:#647184;font-size:10px;line-height:1.35}
 .wt-live-catalog .wt-image-credit a{text-decoration:underline}
+
+.wt-add-to-bag{flex-basis:100%;display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px;font-size:13px}.wt-add-to-bag button{min-height:44px;padding:10px 22px;border:0;border-radius:28px;background:#10203a;color:#fff;font-weight:800;cursor:pointer}.wt-add-to-bag button:disabled{opacity:.5;cursor:default}.wt-add-to-bag a{text-decoration:underline}
+.wt-catalog-variant:has(.wt-add-to-bag){flex-wrap:wrap}

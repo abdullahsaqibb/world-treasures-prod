@@ -3,6 +3,7 @@ import {requireIsolatedPreviewDatabase} from "./preview-database-guard";
 import {nextOrderState,type OrderLifecycleEvent} from "./order-lifecycle";
 import {queueVerifiedNotification} from "./notification-outbox";
 import {buildOrderLifecyclePreview} from "./notification-workflows";
+import {orderRecipient} from "./order-creation";
 import {releaseOrderInventory,finalizeOrderInventory} from "./order-inventory";
 
 export type AdminOrderAction="START_PROCESSING"|"DISPATCH_CONFIRMED"|"DELIVERY_CONFIRMED"|"CANCEL_UNPAID";
@@ -69,7 +70,7 @@ export async function applyAdminOrderAction(orderId:string,eventInput:string,tra
     event==="DELIVERY_CONFIRMED"?"ORDER_DELIVERED":"ORDER_CANCELLED";
   const details={
    orderNumber:order.orderNumber,
-   customerName:order.user?.name||"Customer",
+   customerName:orderRecipient(order.addressSnapshot).recipient||order.user?.name||"Customer",
    items:order.items.map(item=>({name:item.productName,quantity:item.quantity,unitPriceCents:item.unitPriceCents})),
    subtotalCents:order.subtotalCents,shippingCents:order.shippingFeeCents,totalCents:order.totalCents,
    deliveryCity:order.city.name,deliveryProvince:order.city.province
