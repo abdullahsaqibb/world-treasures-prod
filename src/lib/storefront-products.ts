@@ -4,7 +4,8 @@
  * Prices stay integer ZAR cents, and stock always excludes reservations.
  */
 import {isIllustrativeImage} from "./image-attribution";
-export type StorefrontItem={id:string;slug:string;name:string;category:string;image:string;priceCents:number;stock:number;illustrative?:boolean};
+import {productTint} from "./product-tint";
+export type StorefrontItem={id:string;slug:string;name:string;category:string;image:string;priceCents:number;stock:number;illustrative?:boolean;tint?:string};
 type CatalogProduct={
  name:string;slug:string;category:{name:string};images:Array<{url:string;alt?:string|null}>;
  variants:Array<{id:string;label:string;priceCents:number;inventory:{onHand:number;reserved:number}|null}>;
@@ -19,6 +20,7 @@ export function toStorefrontItems(products:CatalogProduct[]):StorefrontItem[]{
    category:product.category.name,
    image:product.images[0]?.url??"",
    ...(isIllustrativeImage(product.images[0]?.alt)?{illustrative:true}:{}),
+   ...(productTint(product.images[0]?.url)?{tint:productTint(product.images[0]?.url)}:{}),
    priceCents:variant.priceCents,
    stock:Math.max(0,(variant.inventory?.onHand??0)-(variant.inventory?.reserved??0))
   }));

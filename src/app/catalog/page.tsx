@@ -1,3 +1,4 @@
+import {productTint} from "@/lib/product-tint";
 import Link from "next/link";
 import {imageAltText} from "@/lib/image-attribution";
 import {CardImageCredit} from "@/components/ImageCredits";
@@ -73,7 +74,7 @@ export default async function CatalogPage({searchParams}:{searchParams:Promise<F
       const image=product.images[0]?.url;
       const stock=product.variants.reduce((n,v)=>n+Math.max(0,(v.inventory?.onHand??0)-(v.inventory?.reserved??0)),0);
       return <Link href={"/catalog/"+encodeURIComponent(product.slug)} className="wt-catalog-card" key={product.id}>
-       <div className="wt-catalog-media">{image?<img src={image} alt={imageAltText(product.images[0]?.alt,product.name)} loading="lazy"/>:<span>Image unavailable</span>}</div>
+       <div className="wt-catalog-media" style={{background:productTint(image)}}>{image?<img src={image} alt={imageAltText(product.images[0]?.alt,product.name)} loading="lazy"/>:<span>Image unavailable</span>}</div>
        {image&&<CardImageCredit image={product.images[0]}/>}
        <small>{product.category.name}</small><strong>{product.name}</strong>
       {product.variants[0]?.label&&product.variants[0].label!=="Standard"&&<small className="wt-pack-format">Pack details: {product.variants[0].label}</small>}
@@ -89,7 +90,7 @@ export default async function CatalogPage({searchParams}:{searchParams:Promise<F
     {previewProducts.length?<div className="wt-catalog-grid">{previewProducts.map(product=>{
      const image=product.images[0]?.url,price=product.variants[0]?.priceCents;
      return <Link href={"/catalog/"+encodeURIComponent(product.slug)} key={product.id} className="wt-catalog-card wt-catalog-card-preview">
-      <div className="wt-catalog-media">{image?<img src={image} loading="lazy" alt={product.name}/>:<div className={"wt-pending-art wt-pending-"+product.category.slug}><span aria-hidden="true">{categoryMark[product.category.slug]||"✨"}</span><strong>{product.category.name}</strong><small>Exact pack image in review</small></div>}</div>
+      <div className="wt-catalog-media" style={{background:productTint(image)}}>{image?<img src={image} loading="lazy" alt={product.name}/>:<div className={"wt-pending-art wt-pending-"+product.category.slug}><span aria-hidden="true">{categoryMark[product.category.slug]||"✨"}</span><strong>{product.category.name}</strong><small>Exact pack image in review</small></div>}</div>
       {product.id==="wt26-0150"&&image&&<small className="wt-image-credit">Photo: TCY · CC BY-SA 4.0 (Wikimedia Commons)</small>}
       {image&&<CardImageCredit image={product.images[0]}/>}
       <small>{product.category.name}</small><strong>{product.name}</strong>

@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import "./cart-experience.css";
 
-export type StorefrontItem={id:string;slug:string;name:string;category:string;image:string;priceCents:number;stock:number;illustrative?:boolean};
+export type StorefrontItem={id:string;slug:string;name:string;category:string;image:string;priceCents:number;stock:number;illustrative?:boolean;tint?:string};
 type Product=StorefrontItem;
 type DeliveryCity={id:string;name:string;province:string};
 type LockerPoint={id:string;name:string;address:string;courier:string};
@@ -146,7 +146,7 @@ export function CartExperience({products,recoveredPreview=[],ordersEnabled=false
  const basket=<div className="wt-basket-visual" aria-hidden="true"><div className="wt-basket-packets">{items.slice(0,5).map(({product:p},idx)=><img key={p.id} src={p.image} alt="" style={{transform:`translateX(-50%) rotate(${(idx-(Math.min(items.length,5)-1)/2)*18}deg)`,left:`${50+(idx-(Math.min(items.length,5)-1)/2)*13}%`,animationDelay:`${idx*95}ms`}}/>)}</div><div className="wt-basket-box"><span>WORLD TREASURES</span><small>{count} {count===1?"ITEM":"ITEMS"} COLLECTED</small></div></div>;
  const filters=<div className="wt-cart-filter-set" role="group" aria-label="Filter published products">{categories.map(category=><button key={category} type="button" className={category===filter?"is-active":""} aria-pressed={category===filter} onClick={()=>setFilter(category)}>{category}</button>)}</div>;
  const productCard=(p:Product,featured=false)=><article className="product wt-prototype-product" key={p.id}>
-  <div className="product-art" style={{"--tile":p.category==="Drinks"?"#dce7e8":p.category==="Chocolate"?"#e8d6ca":p.category==="Chips"?"#e7e4d2":"#efdfd8"} as CSSProperties}>
+  <div className="product-art" style={{"--tile":p.tint?p.tint:p.category==="Drinks"?"#dce7e8":p.category==="Chocolate"?"#e8d6ca":p.category==="Chips"?"#e7e4d2":"#efdfd8"} as CSSProperties}>
    {featured&&<span className="badge hot">NEW ARRIVAL</span>}
    <Link href={"/catalog/"+encodeURIComponent(p.slug)} aria-label={"View "+p.name} className="wt-prototype-image-link">
     {p.image?<img src={p.image} alt={p.name} loading="lazy" draggable={false}/>:<span>Photo coming soon</span>}
